@@ -1,0 +1,39 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/livreur/layout,_N_T_/livreur/missions/layout,_N_T_/livreur/missions/page,_N_T_/livreur/missions"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/livreur/missions/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/7273d8d9fe016973b388da58580188bc8214c8c3edc90078b599cbd12f9c2926/$/livreur/missions",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/livreur/missions/page"
+    },
+    "isFallback": false
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/livreur/layout,_N_T_/livreur/onboarding/layout,_N_T_/livreur/onboarding/page,_N_T_/livreur/onboarding"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/livreur/onboarding/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/549e8081ef48ea263ddc4835ffbcb191af463f31ea0f93197475b517e224fe52/$/livreur/onboarding",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/livreur/onboarding/page"
+    },
+    "isFallback": false
+  }
+}

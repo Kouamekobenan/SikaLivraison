@@ -1,0 +1,44 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(client)/layout,_N_T_/(client)/commander/layout,_N_T_/(client)/commander/recapitulatif/layout,_N_T_/(client)/commander/recapitulatif/page,_N_T_/commander/recapitulatif"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/!KGNsaWVudCk/commander/recapitulatif/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/a6efab5b9e7cfe487ebc6c87e3d84ce22bb6fa057f9388716012358925760b96/$/commander/recapitulatif",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(client)/commander/recapitulatif/page"
+    },
+    "isFallback": false
+  }
+}

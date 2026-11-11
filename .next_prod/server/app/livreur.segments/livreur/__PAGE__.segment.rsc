@@ -1,0 +1,43 @@
+1:"/_next/static/chunks/299a80v067nd4.js"
+2:"LoadingBoundaryProvider"
+3:I[39756,["$1"],"$2"]
+4:"$Sreact.fragment"
+5:I[39756,["$1"],"default"]
+6:"/_next/static/chunks/2mqfqi2bbjm-n.js"
+7:"/_next/static/chunks/01pclmidxfprp.js"
+8:I[8821,["$1","$6","$7"],"default"]
+9:I[37457,["$1"],"default"]
+a:"/_next/static/chunks/2h2dlvnfk4nzm.js"
+b:I[36768,["$1","$a","$7"],"default"]
+f:"/_next/static/chunks/1hj_wpch3usw_.js"
+10:I[22016,["$1","$f"],""]
+11:I[5014,["$1","$f"],"default"]
+18:"ViewportBoundary"
+19:I[97367,["$1"],"$18"]
+1a:"MetadataBoundary"
+1b:I[97367,["$1"],"$1a"]
+1c:"$Sreact.suspense"
+1d:I[27201,["$1"],"IconMark"]
+:HL["/_next/static/chunks/2yfe5qm3rf-la.css","style"]
+d:X
+15:[["children",{"s":"__PAGE__","h":160,"d":{"r":"$L16","p":"$@17","v":null,"s":"$d"}}]]
+e:[["children",{"s":"livreur","h":96,"d":{"r":["$","$4","c",{"children":[[["$","script","script-0",{"src":"/_next/static/chunks/1hj_wpch3usw_.js","async":true}]],["$","div",null,{"className":"min-h-screen flex flex-col bg-[#FBF5E8] text-[#1C1814]","children":[["$","header",null,{"className":"sticky top-0 z-40 w-full border-b border-[#E8DEC9] bg-[#FFFFFF]/95 backdrop-blur-md","children":["$","div",null,{"className":"container max-w-4xl mx-auto flex h-16 items-center justify-between px-4","children":[["$","$L10",null,{"href":"/livreur","className":"flex items-center gap-2","children":[["$","div",null,{"className":"w-9 h-9 rounded-xl bg-[#FA7410] flex items-center justify-center text-[#1C1814] font-black","children":"FL"}],["$","div",null,{"className":"flex flex-col","children":[["$","span",null,{"className":"font-extrabold text-base leading-tight","children":"Espace Livreur"}],["$","span",null,{"className":"text-[10px] font-semibold text-[#DE5E06]","children":"FindLiv Abidjan"}]]}]]}],["$","nav",null,{"className":"hidden sm:flex items-center gap-5 text-xs font-bold text-[#5C5343]","children":[["$","$L10",null,{"href":"/livreur","className":"hover:text-[#DE5E06]","children":"Tableau de bord"}],["$","$L10",null,{"href":"/livreur/missions","className":"hover:text-[#DE5E06]","children":"Missions"}],["$","$L10",null,{"href":"/livreur/gains","className":"hover:text-[#DE5E06]","children":"Mes gains"}],["$","$L10",null,{"href":"/","className":"hover:text-[#1C1814] text-[#7D725E]","children":"Vue Client"}]]}],["$","div",null,{"className":"flex items-center gap-2","children":[["$","span",null,{"className":"w-2.5 h-2.5 rounded-full bg-[#2E8B57] animate-pulse"}],["$","span",null,{"className":"text-xs font-bold text-[#2E8B57]","children":"En ligne"}]]}]]}]}],["$","main",null,{"className":"flex-1 pb-20 sm:pb-8","children":["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L9",null,{}]}]}],["$","div",null,{"className":"fixed bottom-0 left-0 right-0 z-50 sm:hidden bg-white/95 backdrop-blur-md border-t border-[#E8DEC9] h-16 flex items-center justify-around px-2 pb-safe","children":[["$","$L10",null,{"href":"/livreur","className":"flex flex-col items-center gap-1 text-[11px] font-bold text-[#DE5E06]","children":[["$","$L11",null,{"icon":{"name":"compass","size":24,"node":[["circle",{"cx":"12","cy":"12","r":"10","key":"1mglay"}],["path",{"d":"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z","key":"9ktpf1"}]]},"className":"w-5 h-5"}],["$","span",null,{"children":"Missions"}]]}],["$","$L10",null,{"href":"/livreur/gains","className":"flex flex-col items-center gap-1 text-[11px] font-bold text-[#7D725E]","children":[["$","$L11",null,{"icon":{"name":"dollar-sign","size":24,"node":[["path",{"d":"M12 3v18","key":"108xh3"}],["path",{"d":"M17 5H9.5a1 1 0 000 7h5a1 1 0 010 7H6","key":"pwzcbw"}]]},"className":"w-5 h-5"}],["$","span",null,{"children":"Gains"}]]}],["$","$L10",null,{"href":"/livreur/historique","className":"flex flex-col items-center gap-1 text-[11px] font-bold text-[#7D725E]","children":[["$","$L11",null,{"icon":{"name":"rotate-ccw-clock","size":24,"node":[["path",{"d":"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8","key":"1357e3"}],["path",{"d":"M3 3v5h5","key":"1xhq8a"}],["path",{"d":"M12 7v5l4 2","key":"1fdv2h"}]],"aliases":["history"]},"className":"w-5 h-5"}],"$L12"]}],"$L13"]}]]}]]}],"p":"$@14","v":null,"s":"$d"},"c":"$Q15"}]]
+0:{"t":{"t":{"s":"","h":84,"d":{"r":["$","$L3",null,{"loading":[["$","div","l",{"className":"min-h-screen flex flex-col items-center justify-center p-4 bg-[#FBF5E8]","children":[["$","div",null,{"className":"w-10 h-10 border-4 border-[#FFA865] border-t-[#FA7410] rounded-full animate-spin mb-3"}],["$","span",null,{"className":"text-xs font-bold text-[#5C5343]","children":"Chargement FindLiv..."}]]}],[],null],"children":["$","$4","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2yfe5qm3rf-la.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/299a80v067nd4.js","async":true}]],["$","html",null,{"lang":"fr","className":"--font-sans h-full antialiased","children":["$","body",null,{"className":"min-h-full flex flex-col","children":["$","$L5",null,{"parallelRouterKey":"children","error":"$8","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/_next/static/chunks/2mqfqi2bbjm-n.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/01pclmidxfprp.js","async":true}]],"template":["$","$L9",null,{}],"notFound":[["$","$Lb",null,{}],[]]}]}]}]]}]}],"p":"$@c","v":null,"s":"$d"},"c":"$Qe"},"h":{"r":["$","$4","h",{"children":[null,["$","$L19",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, maximum-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#FA7410"}]]}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1c",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"FindLiv — Livraison multiservices à Abidjan"}],["$","meta","1",{"name":"description","content":"Colis, repas, courses, pharmacie : un trajet, un livreur, un suivi. Pensé pour Abidjan."}],["$","link","2",{"rel":"manifest","href":"/manifest.webmanifest"}],["$","link","3",{"rel":"icon","href":"/favicon.ico?favicon.1c6xvwys7ala4.ico","sizes":"1536x1024","type":"image/x-icon"}],["$","link","4",{"rel":"icon","href":"/favicon.ico"}],["$","$L1d","5",{}]]}]}],null]}],null]}],"p":"$@1e","v":null,"s":"$d"}},"a":"$@1f","u":"$@20","b":"pHe8CGkMrHtb17wnNhsyo"}
+21:I[47257,["$1"],"ClientPageRoot"]
+22:"/_next/static/chunks/04kwwuipb0641.js"
+23:I[7689,["$1","$f","$22","$7"],"default"]
+26:I[97367,["$1"],"OutletBoundary"]
+12:["$","span",null,{"children":"Historique"}]
+13:["$","$L10",null,{"href":"/livreur/profil","className":"flex flex-col items-center gap-1 text-[11px] font-bold text-[#7D725E]","children":[["$","$L11",null,{"icon":{"name":"user","size":24,"node":[["path",{"d":"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2","key":"975kel"}],["circle",{"cx":"12","cy":"7","r":"4","key":"17ys0d"}]]},"className":"w-5 h-5"}],["$","span",null,{"children":"Profil"}]]}]
+16:["$","$4","c",{"children":[["$","$L21",null,{"Component":"$23","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@24","$@25"]}}],[["$","script","script-0",{"src":"/_next/static/chunks/04kwwuipb0641.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/01pclmidxfprp.js","async":true}]],["$","$L26",null,{"children":["$","$1c",null,{"name":"Next.MetadataOutlet","children":"$@27"}]}]]}]
+d:300
+24:{}
+25:"$16:props:children:0:props:serverProvidedParams:params"
+27:null
+20:true
+d:C
+1f:0
+14:"$undefined"
+c:"$undefined"
+1e:"$undefined"
+17:"$undefined"

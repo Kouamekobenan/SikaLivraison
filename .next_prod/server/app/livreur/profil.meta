@@ -1,0 +1,39 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/livreur/layout,_N_T_/livreur/profil/layout,_N_T_/livreur/profil/page,_N_T_/livreur/profil"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/livreur/profil/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/e6e03718abbf40e48152805cabaa4e0d6079c7fb5c63e05d9863404f00378208/$/livreur/profil",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/livreur/profil/page"
+    },
+    "isFallback": false
+  }
+}

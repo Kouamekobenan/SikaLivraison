@@ -1,0 +1,1 @@
+export const zIndex = { base: 0, header: 20, nav: 30, sheet: 40, modal: 50, toast: 60 } as const
