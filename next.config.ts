@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  distDir: ".next_prod",
+  // Dossier personnalisé uniquement en local, jamais sur Vercel
+  ...(process.env.VERCEL ? {} : { distDir: ".next_prod" }),
   turbopack: {
     rules: {
       "*.css": {
