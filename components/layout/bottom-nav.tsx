@@ -32,10 +32,10 @@ export function BottomNav() {
                 href={link.href}
                 className="flex flex-col items-center justify-center -mt-6 group"
               >
-                <div className="liquid-amber-button w-13 h-13 rounded-2xl text-white flex items-center justify-center border-2 border-white/60">
+                <div className="liquid-red-button w-13 h-13 rounded-2xl text-white flex items-center justify-center border-2 border-white/60 shadow-lg group-active:scale-95 transition-transform">
                   <Icon className="w-6 h-6 stroke-[3]" />
                 </div>
-                <span className="text-[10px] font-black text-[#DE5E06] mt-1">
+                <span className="text-[10px] font-black text-[#E52E2D] mt-1">
                   {link.label}
                 </span>
               </Link>
@@ -49,19 +49,19 @@ export function BottomNav() {
               className={cn(
                 "flex flex-col items-center justify-center w-14 py-1 gap-1 text-[11px] font-semibold transition-all",
                 isActive
-                  ? "text-[#DE5E06]"
-                  : "text-[#7D725E] hover:text-[#1C1814]"
+                  ? "text-[#E52E2D]"
+                  : "text-[#7A7468] hover:text-[#121115]"
               )}
             >
               <div
                 className={cn(
                   "p-1.5 rounded-xl transition-all",
-                  isActive && "bg-[#FA7410]/15 text-[#DE5E06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)]"
+                  isActive && "bg-[#E52E2D]/15 text-[#E52E2D] shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)]"
                 )}
               >
                 <Icon className={cn("w-5 h-5", isActive && "stroke-[2.5]")} />
               </div>
-              <span className={cn("text-[10px]", isActive ? "font-extrabold text-[#DE5E06]" : "font-medium")}>
+              <span className={cn("text-[10px]", isActive ? "font-extrabold text-[#E52E2D]" : "font-medium")}>
                 {link.label}
               </span>
             </Link>

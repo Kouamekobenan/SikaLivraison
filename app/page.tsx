@@ -2,32 +2,39 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { PageShell } from "../components/layout/page-shell";
 import { CATEGORIES } from "../config/categories";
-import { Button } from "../components/ui/button";
+import { siteConfig } from "../config/site";
 import {
-  Package,
-  Utensils,
-  ShoppingBag,
-  Cross,
-  FileText,
-  Search,
-  MapPin,
-  ShieldCheck,
-  Zap,
-  ArrowRight,
   Bike,
+  Zap,
+  ShieldCheck,
   CheckCircle2,
+  Clock,
+  ArrowRight,
+  Search,
+  MessageCircle,
+  PackageCheck,
+  UtensilsCrossed,
+  HeartPulse,
+  ShoppingCart,
+  Bus,
+  FileCheck,
+  ChevronRight,
+  Phone,
   Sparkles,
+  MapPin,
 } from "lucide-react";
 
 const ICON_MAP: Record<string, React.ElementType> = {
-  Package,
-  Utensils,
-  ShoppingBag,
-  Cross,
-  FileText,
+  PackageCheck,
+  UtensilsCrossed,
+  HeartPulse,
+  ShoppingCart,
+  Bus,
+  FileCheck,
 };
 
 export default function HomePage() {
@@ -39,279 +46,319 @@ export default function HomePage() {
     if (trackingInput.trim()) {
       router.push(`/suivi/${encodeURIComponent(trackingInput.trim())}`);
     } else {
-      router.push(`/suivi/FLV-8241`);
+      router.push(`/suivi/SIKA-8241`);
     }
   };
 
   return (
     <PageShell>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-6 pb-14 sm:pt-14 sm:pb-24">
-        <div className="container max-w-5xl mx-auto px-4">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            
-            {/* Left Col: Pitch */}
-            <div className="lg:col-span-7 flex flex-col items-start gap-6 text-left">
-              <div className="liquid-pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#DE5E06]">
-                <Zap className="w-3.5 h-3.5 fill-[#FA7410]" />
-                <span>La livraison multiservices pensée pour Abidjan</span>
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[#1C1814] leading-[1.12]">
-                Colis, repas, courses, pharmacie.
-                <span className="block text-[#DE5E06] mt-1">Un trajet, un livreur, un suivi.</span>
-              </h1>
-
-              <p className="text-base sm:text-lg text-[#5C5343] max-w-xl font-medium leading-relaxed">
-                Faites enlever un produit à Cocody, Yopougon ou Plateau et livrez-le partout à Abidjan avec un coursier vérifié et code de remise sécurisé.
-              </p>
-
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto pt-2">
-                <Link href="/commander" className="w-full sm:w-auto">
-                  <button className="liquid-amber-button w-full sm:w-auto h-13 px-7 rounded-2xl text-white font-black text-base flex items-center justify-center gap-2 cursor-pointer">
-                    <span>Créer une livraison</span>
-                    <ArrowRight className="w-5 h-5 ml-0.5" />
-                  </button>
-                </Link>
-                <Link href="/livreur/onboarding" className="w-full sm:w-auto">
-                  <button className="liquid-pill w-full sm:w-auto h-13 px-6 rounded-2xl text-[#1C1814] font-extrabold text-base flex items-center justify-center gap-2 cursor-pointer">
-                    <Bike className="w-5 h-5 text-[#DE5E06]" />
-                    <span>Devenir Livreur</span>
-                  </button>
-                </Link>
-              </div>
-
-              {/* Reassurance pills */}
-              <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-bold text-[#5C5343]">
-                <div className="liquid-pill px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#2E8B57]" />
-                  <span>Paiement espèces ou Mobile Money</span>
-                </div>
-                <div className="liquid-pill px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[#2E8B57]" />
-                  <span>Code secret de remise</span>
-                </div>
-              </div>
+      <div className="w-full overflow-x-hidden pb-20 md:pb-12">
+        
+        {/* 1. TOP LIVE STATUS STRIP */}
+        <div className="w-full bg-[#121115] text-white py-2 px-3 text-center border-b border-white/10">
+          <div className="container max-w-5xl mx-auto flex items-center justify-between text-[11px] sm:text-xs">
+            <div className="flex items-center gap-2 mx-auto sm:mx-0 font-bold">
+              <span className="flex h-2 w-2 relative">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span className="text-white/90">
+                {siteConfig.statusMessage}
+              </span>
             </div>
+            <div className="hidden sm:flex items-center gap-3 text-white/70 font-semibold text-[11px]">
+              <span>Daloa & environs</span>
+              <span>•</span>
+              <a
+                href={`tel:${siteConfig.phone.replace(/\s+/g, "")}`}
+                className="text-[#E52E2D] hover:underline flex items-center gap-1 font-bold"
+              >
+                <Phone className="w-3 h-3" />
+                <span>{siteConfig.displayPhone}</span>
+              </a>
+            </div>
+          </div>
+        </div>
 
-            {/* Right Col: Quick Tracking & Three-Position Diagram in Liquid Glass Card */}
-            <div className="lg:col-span-5">
-              <div className="liquid-glass-card rounded-3xl p-6 sm:p-7 flex flex-col gap-5">
-                
-                {/* Tracking card */}
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <h2 className="text-xs font-black uppercase tracking-wider text-[#7D725E]">
-                      Suivi de colis express
-                    </h2>
-                    <span className="text-[10px] font-bold text-[#DE5E06] flex items-center gap-1">
-                      <Sparkles className="w-3 h-3" /> En direct
-                    </span>
+        {/* 2. HERO SECTION (Optimized for Mobile: Rider Image Top / Integrated) */}
+        <section className="relative px-4 pt-4 sm:pt-10 pb-8 sm:pb-14">
+          <div className="container max-w-5xl mx-auto">
+            
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+              
+              {/* MOBILE: Visual Rider Card (Shows first on mobile, or side-by-side on desktop) */}
+              <div className="lg:col-span-5 order-1 lg:order-2">
+                <div className="relative mx-auto max-w-[340px] sm:max-w-sm rounded-3xl overflow-hidden shadow-2xl border-2 border-white/80 bg-neutral-900 group">
+                  
+                  {/* Rider photo cropped properly for mobile hero */}
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-gradient-to-b from-neutral-800 to-neutral-950">
+                    <Image
+                      src="/images/sika-livraison-hero.jpg"
+                      alt="Livreur Sika Livraison à moto à Daloa"
+                      fill
+                      className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                      priority
+                      sizes="(max-width: 768px) 340px, 420px"
+                    />
+                    {/* Dark gradient for text readability */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
                   </div>
 
-                  <form onSubmit={handleTrackSubmit} className="flex gap-2">
-                    <div className="relative flex-1">
-                      <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-[#7D725E]" />
-                      <input
-                        type="text"
-                        placeholder="Ex: FLV-8241"
-                        value={trackingInput}
-                        onChange={(e) => setTrackingInput(e.target.value)}
-                        className="w-full h-11 pl-10 pr-3 rounded-2xl bg-white/70 border border-white/90 text-sm text-[#1C1814] font-bold placeholder:text-[#7D725E]/70 focus:outline-none focus:ring-2 focus:ring-[#FA7410] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]"
-                      />
+                  {/* Top Floating Badge */}
+                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+                    <div className="px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[10px] sm:text-xs font-black text-[#E52E2D] shadow-md flex items-center gap-1.5">
+                      <Bike className="w-3.5 h-3.5" />
+                      <span>RAPIDE À MOTO</span>
                     </div>
-                    <button
-                      type="submit"
-                      className="liquid-amber-button h-11 px-5 rounded-2xl text-white font-extrabold text-xs cursor-pointer"
-                    >
-                      Suivre
-                    </button>
-                  </form>
+                    <div className="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold shadow-md">
+                      DALOA 7J/7
+                    </div>
+                  </div>
+
+                  {/* Bottom Integrated Reassurance in Card */}
+                  <div className="absolute bottom-3 left-3 right-3 p-3 rounded-2xl bg-white/95 backdrop-blur-md text-left shadow-lg">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-black text-[#121115] tracking-tight">
+                        SIKA LIVRAISON
+                      </span>
+                      <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                        ~20 min chrono
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#7A7468] leading-tight">
+                      Colis licites, nourriture, pharmacie et retraits en gare routière.
+                    </p>
+                  </div>
+
+                </div>
+              </div>
+
+              {/* Pitch & CTAs */}
+              <div className="lg:col-span-7 order-2 lg:order-1 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
+                
+                {/* Location pill */}
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E52E2D]/10 text-[#E52E2D] text-[11px] sm:text-xs font-black uppercase tracking-wider">
+                  <MapPin className="w-3.5 h-3.5" />
+                  <span>Dans toute la ville de Daloa et environs</span>
                 </div>
 
-                <div className="h-px bg-[#E8DEC9]/60" />
+                {/* Main Headline */}
+                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-[#121115] tracking-tight leading-[1.15]">
+                  Vos courses livrées à moto en temps record.
+                </h1>
 
-                {/* The 3-Position Model Explained */}
-                <div className="flex flex-col gap-3">
-                  <span className="text-xs font-black uppercase tracking-wider text-[#7D725E]">
-                    Le principe FindLiv : 3 positions indépendantes
+                {/* Slogan */}
+                <p className="text-xs sm:text-sm text-[#4A463D] max-w-lg leading-relaxed">
+                  &ldquo;Chez nous, l&apos;efficacité, la rapidité et la confiance font la différence.&rdquo;
+                </p>
+
+                {/* Action Buttons (Full width on mobile, auto on desktop) */}
+                <div className="flex flex-col sm:flex-row gap-2.5 w-full pt-1">
+                  <Link href="/commander" className="w-full sm:w-auto">
+                    <button className="liquid-red-button w-full sm:w-auto h-12 sm:h-13 px-6 rounded-2xl text-white font-black text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all">
+                      <Bike className="w-4 h-4 stroke-[2.5]" />
+                      <span>Commander une course</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </Link>
+
+                  <a
+                    href={siteConfig.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full sm:w-auto"
+                  >
+                    <button className="w-full sm:w-auto h-12 sm:h-13 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-md active:scale-95 transition-all">
+                      <MessageCircle className="w-4 h-4 fill-current" />
+                      <span>WhatsApp : {siteConfig.displayPhone}</span>
+                    </button>
+                  </a>
+                </div>
+
+                {/* 3 Quick Reassurance Bullets */}
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-2 text-[11px] font-bold text-[#4A463D]">
+                  <span className="px-2.5 py-1 rounded-xl bg-white border border-[#E8DEC9] flex items-center gap-1 shadow-2xs">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Colis 100% licites</span>
                   </span>
-
-                  <div className="space-y-2.5 text-xs">
-                    <div className="flex items-start gap-3 p-3 rounded-2xl bg-white/60 border border-white/80 shadow-[inset_0_1px_1px_rgba(255,255,255,1)]">
-                      <div className="w-7 h-7 rounded-xl bg-[#DE5E06] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
-                        1
-                      </div>
-                      <div>
-                        <strong className="text-[#1C1814] block">Demandeur</strong>
-                        <span className="text-[#5C5343]">Le compte qui passe la commande depuis son mobile.</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3 p-3 rounded-2xl bg-[#FFF4EA]/80 border border-[#FFA865]/40 shadow-[inset_0_1px_1px_rgba(255,255,255,1)]">
-                      <div className="w-7 h-7 rounded-xl bg-[#FA7410] text-[#1C1814] flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
-                        2
-                      </div>
-                      <div>
-                        <strong className="text-[#1C1814] block">Lieu d&apos;enlèvement (Point A)</strong>
-                        <span className="text-[#5C5343]">Boutique, vendeur ou maquis où se trouve le colis.</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3 p-3 rounded-2xl bg-[#E4F4EA]/80 border border-[#A3D9B5]/50 shadow-[inset_0_1px_1px_rgba(255,255,255,1)]">
-                      <div className="w-7 h-7 rounded-xl bg-[#2E8B57] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
-                        3
-                      </div>
-                      <div>
-                        <strong className="text-[#1C1814] block">Destinataire (Point B)</strong>
-                        <span className="text-[#5C5343]">Le lieu final et la personne qui fournit le code de remise.</span>
-                      </div>
-                    </div>
-                  </div>
+                  <span className="px-2.5 py-1 rounded-xl bg-white border border-[#E8DEC9] flex items-center gap-1 shadow-2xs">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Code secret de remise</span>
+                  </span>
+                  <span className="px-2.5 py-1 rounded-xl bg-white border border-[#E8DEC9] flex items-center gap-1 shadow-2xs">
+                    <Clock className="w-3.5 h-3.5 text-[#E52E2D]" />
+                    <span>Rapide & ponctuel</span>
+                  </span>
                 </div>
 
               </div>
+
             </div>
 
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Category Selection Grid in Liquid Glass */}
-      <section className="py-14 relative">
-        <div className="container max-w-5xl mx-auto px-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-2">
-            <div>
-              <span className="text-xs font-black uppercase tracking-wider text-[#DE5E06]">
-                Services disponibles
+        {/* 3. NOS 6 SERVICES (Sleek 2-column grid on mobile, 3-column on desktop) */}
+        <section id="services" className="px-4 py-8 sm:py-12 bg-[#F4EDE2]/50 border-y border-[#E8DEC9]">
+          <div className="container max-w-5xl mx-auto">
+            
+            <div className="text-center max-w-xl mx-auto mb-6 sm:mb-8">
+              <span className="text-[10px] sm:text-xs font-black uppercase text-[#E52E2D] tracking-wider block mb-1">
+                Nos Services Officiels
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#1C1814]">
+              <h2 className="text-xl sm:text-3xl font-black text-[#121115] tracking-tight">
                 Que souhaitez-vous faire livrer ?
               </h2>
             </div>
-            <Link
-              href="/commander"
-              className="text-sm font-extrabold text-[#DE5E06] hover:underline inline-flex items-center gap-1"
-            >
-              Commander maintenant <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {CATEGORIES.map((cat) => {
-              const Icon = ICON_MAP[cat.icon] || Package;
-              return (
-                <Link
-                  key={cat.id}
-                  href={`/commander?category=${cat.slug}`}
-                  className="liquid-glass-card group p-5 rounded-3xl flex flex-col justify-between"
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="w-12 h-12 rounded-2xl bg-white/90 border border-white flex items-center justify-center text-[#DE5E06] group-hover:bg-[#FA7410] group-hover:text-white shadow-xs transition-all duration-300">
-                      <Icon className="w-6 h-6" />
+            {/* Grid of 6 Services */}
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
+              {CATEGORIES.map((cat) => {
+                const IconComp = ICON_MAP[cat.icon] || PackageCheck;
+                return (
+                  <Link
+                    key={cat.id}
+                    href={`/commander?category=${cat.slug}`}
+                    className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-[#E8DEC9] hover:border-[#E52E2D] hover:shadow-md transition-all duration-200 flex flex-col justify-between group active:scale-98 text-left"
+                  >
+                    <div>
+                      {/* Icon & Badge */}
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#E52E2D]/10 text-[#E52E2D] flex items-center justify-center group-hover:bg-[#E52E2D] group-hover:text-white transition-colors">
+                          <IconComp className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
+                        </div>
+                        {cat.badge && (
+                          <span className="hidden sm:inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-[#E52E2D]/10 text-[#E52E2D]">
+                            {cat.badge}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Title */}
+                      <h3 className="text-xs sm:text-sm font-black text-[#121115] group-hover:text-[#E52E2D] transition-colors line-clamp-1 mb-1">
+                        {cat.name}
+                      </h3>
+
+                      <p className="hidden sm:block text-[11px] text-[#7A7468] line-clamp-2 leading-relaxed mb-3">
+                        {cat.description}
+                      </p>
                     </div>
-                    {cat.badge && (
-                      <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-[#FDE8E8] text-[#D64545] border border-[#F8B4B4] shadow-xs">
-                        {cat.badge}
+
+                    {/* Price & Arrow */}
+                    <div className="pt-2 sm:pt-3 border-t border-[#E8DEC9]/50 flex items-center justify-between mt-auto">
+                      <span className="text-[11px] sm:text-xs font-black text-[#121115]">
+                        dès {cat.basePrice.toLocaleString()} F
                       </span>
-                    )}
-                  </div>
-                  <div>
-                    <h3 className="font-black text-lg text-[#1C1814] mb-1">
-                      {cat.name}
-                    </h3>
-                    <p className="text-xs text-[#5C5343] font-medium leading-relaxed">
-                      {cat.description}
-                    </p>
-                  </div>
-                  <div className="mt-5 pt-3 border-t border-[#E8DEC9]/50 flex items-center justify-between text-xs">
-                    <span className="text-[#7D725E] font-semibold">À partir de</span>
-                    <span className="font-black text-[#DE5E06] text-sm">
-                      {cat.basePrice} FCFA
-                    </span>
-                  </div>
+                      <span className="w-6 h-6 rounded-full bg-[#FAF7F2] text-[#E52E2D] flex items-center justify-center group-hover:bg-[#E52E2D] group-hover:text-white transition-colors">
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+
+          </div>
+        </section>
+
+        {/* 4. RETRAIT EN GARE (Modern, Compact Glass Card) */}
+        <section id="gares" className="px-4 py-8 sm:py-12">
+          <div className="container max-w-4xl mx-auto">
+            <div className="rounded-3xl bg-white border border-[#E8DEC9] p-5 sm:p-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+              
+              <div className="space-y-3 text-left">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black uppercase">
+                  <Bus className="w-3 h-3" />
+                  <span>Service Très Demandé à Daloa</span>
+                </div>
+                
+                <h3 className="text-lg sm:text-2xl font-black text-[#121115] tracking-tight">
+                  Un colis arrive par car à Daloa ?
+                </h3>
+                
+                <p className="text-xs sm:text-sm text-[#4A463D] leading-relaxed max-w-xl">
+                  Transmettez-nous le numéro de reçu ou bordereau. Notre motard se rend à la gare (UTB, SBTA, CTE, CKS...) et vous livre chez vous.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-[#7A7468]">
+                  <span className="px-2 py-0.5 rounded-md bg-[#FAF7F2] border border-[#E8DEC9]">Gare UTB</span>
+                  <span className="px-2 py-0.5 rounded-md bg-[#FAF7F2] border border-[#E8DEC9]">Gare SBTA</span>
+                  <span className="px-2 py-0.5 rounded-md bg-[#FAF7F2] border border-[#E8DEC9]">Gare CTE</span>
+                  <span className="px-2 py-0.5 rounded-md bg-[#FAF7F2] border border-[#E8DEC9]">Gare CKS</span>
+                </div>
+              </div>
+
+              <div className="w-full md:w-auto shrink-0 flex flex-col sm:flex-row md:flex-col gap-2.5">
+                <Link href="/commander?category=gares" className="w-full sm:w-auto">
+                  <button className="liquid-red-button w-full sm:w-auto h-11 px-5 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-md">
+                    <Bus className="w-4 h-4" />
+                    <span>Faire retirer mon colis (1 500 F)</span>
+                  </button>
                 </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
 
-      {/* How it works */}
-      <section className="py-14 relative">
-        <div className="container max-w-5xl mx-auto px-4">
-          <div className="text-center max-w-xl mx-auto mb-10">
-            <h2 className="text-2xl sm:text-3xl font-black text-[#1C1814]">
-              Simple, rapide, sans ambiguïté
-            </h2>
-            <p className="text-sm text-[#5C5343] mt-2">
-              Chaque étape est horodatée et sécurisée par code de confirmation à Abidjan.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="liquid-glass-card p-6 rounded-3xl text-center flex flex-col items-center">
-              <div className="w-12 h-12 rounded-2xl bg-[#FFF4EA] text-[#DE5E06] border border-[#FFA865]/40 flex items-center justify-center mb-4 font-black text-xl shadow-xs">
-                1
+                <a
+                  href="https://wa.me/2250748778281?text=Bonjour%20Sika%20Livraison,%20j%27ai%20un%20colis%20%C3%A0%20r%C3%A9cup%C3%A9rer%20en%20gare%20%C3%A0%20Daloa."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto h-11 px-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4 text-emerald-600 fill-current" />
+                  <span>Envoyer reçu sur WhatsApp</span>
+                </a>
               </div>
-              <h3 className="font-black text-base text-[#1C1814] mb-2">
-                Renseignez le trajet
-              </h3>
-              <p className="text-xs text-[#5C5343] leading-relaxed">
-                Indiquez contacts et repères visuels pour l&apos;enlèvement et la destination.
-              </p>
-            </div>
 
-            <div className="liquid-glass-card p-6 rounded-3xl text-center flex flex-col items-center">
-              <div className="w-12 h-12 rounded-2xl bg-[#FFF4EA] text-[#DE5E06] border border-[#FFA865]/40 flex items-center justify-center mb-4 font-black text-xl shadow-xs">
-                2
-              </div>
-              <h3 className="font-black text-base text-[#1C1814] mb-2">
-                Suivez le livreur
-              </h3>
-              <p className="text-xs text-[#5C5343] leading-relaxed">
-                Consultez sa progression en temps réel et échangez par appel direct.
-              </p>
-            </div>
-
-            <div className="liquid-glass-card p-6 rounded-3xl text-center flex flex-col items-center">
-              <div className="w-12 h-12 rounded-2xl bg-[#FFF4EA] text-[#DE5E06] border border-[#FFA865]/40 flex items-center justify-center mb-4 font-black text-xl shadow-xs">
-                3
-              </div>
-              <h3 className="font-black text-base text-[#1C1814] mb-2">
-                Code de sécurité
-              </h3>
-              <p className="text-xs text-[#5C5343] leading-relaxed">
-                Le destinataire communique son code à 4 chiffres pour valider la livraison.
-              </p>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Driver CTA Banner */}
-      <section className="py-12 bg-[#1C1814] text-white rounded-3xl mx-4 mb-12 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#FA7410]/20 blur-3xl rounded-full pointer-events-none" />
-        <div className="container max-w-5xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
-          <div className="flex flex-col gap-2 text-center md:text-left">
-            <span className="text-xs font-black uppercase tracking-wider text-[#FA7410]">
-              Rejoignez la flotte FindLiv
+        {/* 5. SUIVI EXPRESS EN 1 CLIC (Compact Bar) */}
+        <section id="suivi" className="px-4 py-8 bg-[#F4EDE2]/40 border-t border-[#E8DEC9]">
+          <div className="container max-w-xl mx-auto text-center">
+            
+            <span className="text-[10px] font-black uppercase text-[#E52E2D] tracking-wider block mb-1">
+              Suivi de colis
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black">
-              Vous avez une moto ou un véhicule à Abidjan ?
-            </h2>
-            <p className="text-sm text-neutral-400 max-w-lg">
-              Recevez des missions directement sur votre mobile et bénéficiez de revenus hebdomadaires garantis.
-            </p>
+            <h3 className="text-base sm:text-lg font-black text-[#121115] mb-3">
+              Suivre une course en temps réel
+            </h3>
+
+            <form onSubmit={handleTrackSubmit} className="flex gap-2 max-w-md mx-auto">
+              <input
+                type="text"
+                placeholder="N° de suivi (Ex : SIKA-8241)"
+                value={trackingInput}
+                onChange={(e) => setTrackingInput(e.target.value)}
+                className="h-11 px-3.5 rounded-xl bg-white border border-[#E8DEC9] text-xs font-bold text-[#121115] flex-1 focus:outline-none focus:border-[#E52E2D]"
+              />
+              <button
+                type="submit"
+                className="liquid-red-button h-11 px-4 rounded-xl text-white font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md shrink-0"
+              >
+                <Search className="w-3.5 h-3.5" />
+                <span>Suivre</span>
+              </button>
+            </form>
+
           </div>
-          <Link href="/livreur/onboarding">
-            <button className="liquid-amber-button h-12 px-6 rounded-2xl text-white font-black text-sm shrink-0 cursor-pointer">
-              Postuler comme livreur
-            </button>
-          </Link>
+        </section>
+
+        {/* 6. FLOATING WHATSAPP BUTTON */}
+        <div className="fixed bottom-20 md:bottom-6 right-4 z-40">
+          <a
+            href={siteConfig.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 p-3 rounded-full bg-emerald-600 text-white shadow-2xl hover:scale-105 active:scale-95 transition-all"
+            title="WhatsApp Sika Livraison"
+          >
+            <MessageCircle className="w-6 h-6 fill-current" />
+            <span className="hidden sm:inline text-xs font-black pr-1">
+              {siteConfig.displayPhone}
+            </span>
+          </a>
         </div>
-      </section>
+
+      </div>
     </PageShell>
   );
 }

@@ -105,7 +105,7 @@ self.__SERVER_FILES_MANIFEST={
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "C:\\dughu\\findliv",
+    "outputFileTracingRoot": "C:\\Users\\User\\Desktop\\doc_nelson_projet\\findliv",
     "enablePrerenderSourceMaps": true,
     "cacheComponents": false,
     "cacheLife": {
@@ -181,7 +181,7 @@ self.__SERVER_FILES_MANIFEST={
       "proxyPrefetch": "flexible",
       "optimisticClientCache": true,
       "manualClientBasePath": false,
-      "cpus": 11,
+      "cpus": 3,
       "memoryBasedWorkersCount": false,
       "imgOptConcurrency": null,
       "imgOptOperationCache": null,
@@ -343,12 +343,12 @@ self.__SERVER_FILES_MANIFEST={
           "as": "*.css"
         }
       },
-      "root": "C:\\dughu\\findliv"
+      "root": "C:\\Users\\User\\Desktop\\doc_nelson_projet\\findliv"
     },
-    "repoRoot": "C:\\dughu\\findliv",
+    "repoRoot": "C:\\Users\\User\\Desktop\\doc_nelson_projet\\findliv",
     "distDirRoot": ".next_prod"
   },
-  "appDir": "C:\\dughu\\findliv",
+  "appDir": "C:\\Users\\User\\Desktop\\doc_nelson_projet\\findliv",
   "relativeAppDir": "",
   "files": [
     ".next_prod\\package.json",

@@ -37,27 +37,27 @@ export default function OrderRecapPage() {
     }
   }, []);
 
-  const price = draft?.price || 2500;
+  const price = draft?.price || 1500;
   const pickup = draft?.pickup || {
-    commune: "Cocody",
-    address: "Deux-Plateaux Vallons, Rue J75",
-    landmark: "En face de la pharmacie",
-    contactName: "M. Koffi",
-    contactPhone: "+225 07 48 00 00 00",
+    commune: "Hub Gares Routières",
+    address: "Guichet Bagages Gare UTB Daloa",
+    landmark: "Face au grand carrefour des cars",
+    contactName: "Chef de Gare UTB",
+    contactPhone: "+225 07 48 77 82 81",
   };
   const dropoff = draft?.dropoff || {
-    commune: "Marcory",
-    address: "Zone 4, Rue Pierre et Marie Curie",
-    landmark: "Près de Prima Center",
-    contactName: "Mme Yao Christine",
-    contactPhone: "+225 05 98 00 00 00",
+    commune: "Tazibouo & Université",
+    address: "Cité Universitaire UJLoG",
+    landmark: "Près du portail principal",
+    contactName: "Kouadio Michel",
+    contactPhone: "+225 07 48 77 82 81",
   };
 
   const handleConfirm = () => {
     setIsSubmitting(true);
     setTimeout(() => {
-      // In MVP demo, redirect to live tracking page
-      router.push("/suivi/FLV-8241");
+      // Redirect to Sika live tracking
+      router.push("/suivi/SIKA-8241");
     }, 800);
   };
 
@@ -72,14 +72,14 @@ export default function OrderRecapPage() {
       </Link>
 
       <div className="mb-6">
-        <span className="text-xs font-extrabold uppercase tracking-wider text-[#DE5E06]">
-          Étape finale
+        <span className="text-xs font-extrabold uppercase tracking-wider text-[#E52E2D]">
+          Course Sika Livraison
         </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1C1814]">
-          Récapitulatif de la livraison
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#121115]">
+          Récapitulatif de la course
         </h1>
-        <p className="text-sm text-[#5C5343] mt-1">
-          Vérifiez les informations avant d&apos;envoyer la mission aux livreurs.
+        <p className="text-sm text-[#4A463D] mt-1">
+          Vérifiez les informations avant d&apos;envoyer la mission au coursier à moto.
         </p>
       </div>
 
@@ -94,11 +94,11 @@ export default function OrderRecapPage() {
           <div className="space-y-4">
             {/* Point A */}
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-[#FA7410] text-[#1C1814] flex items-center justify-center font-black text-sm shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#E52E2D] text-white flex items-center justify-center font-black text-sm shrink-0">
                 A
               </div>
               <div className="flex-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#DE5E06]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#E52E2D]">
                   Enlèvement
                 </span>
                 <p className="font-extrabold text-sm text-[#1C1814]">
@@ -224,8 +224,8 @@ export default function OrderRecapPage() {
           <div className="h-px bg-[#E8DEC9]" />
           <div className="flex items-baseline justify-between">
             <div>
-              <span className="text-xs text-[#7D725E] font-bold block">TOTAL À RÉGLER</span>
-              <span className="text-3xl font-black text-[#DE5E06]">
+              <span className="text-xs text-[#7A7468] font-bold block">TOTAL À RÉGLER</span>
+              <span className="text-3xl font-black text-[#E52E2D]">
                 {formatXOF(price)}
               </span>
             </div>

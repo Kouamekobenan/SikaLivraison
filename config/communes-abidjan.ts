@@ -4,61 +4,113 @@ export interface Commune {
   popularQuartiers: string[];
 }
 
-export const COMMUNES_ABIDJAN: Commune[] = [
+export const ZONES_DALOA: Commune[] = [
   {
-    id: "cocody",
-    name: "Cocody",
-    popularQuartiers: ["Deux-Plateaux", "Riviera 2", "Riviera 3", "Riviera Palmeraie", "Angré", "Faya", "Riviera Golf"],
+    id: "centre-marche",
+    name: "Centre-Ville & Grand Marché",
+    popularQuartiers: [
+      "Grand Marché de Daloa",
+      "Marché Gouro de Daloa",
+      "Quartier Commerce",
+      "Préfecture / Mairie",
+      "Commissariat 1er Arrondissement",
+    ],
   },
   {
-    id: "plateau",
-    name: "Plateau",
-    popularQuartiers: ["Centre des affaires", "Cité Administrative", "Gare Sud"],
+    id: "gares",
+    name: "Hub Gares Routières",
+    popularQuartiers: [
+      "Gare UTB Daloa",
+      "Gare SBTA Daloa",
+      "Gare CTE Daloa",
+      "Gare CKS",
+      "Gare Express & Taxis Brousse",
+    ],
   },
   {
-    id: "marcory",
-    name: "Marcory",
-    popularQuartiers: ["Zone 4", "Biétry", "Anoumabo", "Marcory Résidentiel"],
+    id: "tazibouo",
+    name: "Tazibouo & Université",
+    popularQuartiers: [
+      "Tazibouo 1",
+      "Tazibouo 2",
+      "Université Jean Lorougnon Guédé (UJLoG)",
+      "Cité Universitaire",
+      "Carrefour Tazibouo",
+    ],
   },
   {
-    id: "treichville",
-    name: "Treichville",
-    popularQuartiers: ["Avenue 8", "Belleville", "Arras", "Zone Portuaire"],
+    id: "kennedy",
+    name: "Kennedy",
+    popularQuartiers: [
+      "Kennedy 1",
+      "Kennedy 2",
+      "Carrefour Pharmacie Kennedy",
+      "Collège Moderne",
+      "Terrain Kennedy",
+    ],
   },
   {
-    id: "koumassi",
-    name: "Koumassi",
-    popularQuartiers: ["Remblais", "Sopim", "Campement", "Zone Industrielle"],
+    id: "lobia",
+    name: "Lobia",
+    popularQuartiers: [
+      "Lobia 1",
+      "Lobia 2",
+      "Lobia Château",
+      "Carrefour Lobia",
+      "Marché de Lobia",
+    ],
   },
   {
-    id: "yopougon",
-    name: "Yopougon",
-    popularQuartiers: ["Maroc", "Selmer", "Niangon", "Toits Rouges", "Siporex", "Sideci"],
+    id: "marais-soleil",
+    name: "Marais & Soleil",
+    popularQuartiers: [
+      "Quartier Marais",
+      "Quartier Soleil",
+      "Soleil 1",
+      "Soleil 2",
+    ],
   },
   {
-    id: "adjame",
-    name: "Adjamé",
-    popularQuartiers: ["Marché Gouro", "Liberté", "220 Logements", "Bracodi"],
+    id: "sapia",
+    name: "Sapia",
+    popularQuartiers: [
+      "Sapia Village",
+      "Sapia Résidentiel",
+      "Route de Vavoua",
+      "Carrefour Sapia",
+    ],
   },
   {
-    id: "port-bouet",
-    name: "Port-Bouët",
-    popularQuartiers: ["Aéroport Félix-Houphouët", "Vridi", "Gonzagueville", "Derrière-Wharf"],
+    id: "eveche",
+    name: "Evêché & Résidentiel",
+    popularQuartiers: [
+      "Quartier Evêché",
+      "Cathédrale Christ-Roi",
+      "Zone Résidentielle",
+      "CHR de Daloa",
+    ],
   },
   {
-    id: "abobo",
-    name: "Abobo",
-    popularQuartiers: ["Gare", "Avocatier", "PK 18", "Samaké", "N'Dotré"],
+    id: "abattoir-garage",
+    name: "Abattoir & Garage École",
+    popularQuartiers: [
+      "Zone de l'Abattoir",
+      "Garage École",
+      "Route d'Issia",
+      "Carrefour Abattoir",
+    ],
   },
   {
-    id: "attecoube",
-    name: "Attécoubé",
-    popularQuartiers: ["Santé", "Agban", "Locodjro", "Boribana"],
-  },
-  {
-    id: "bingerville",
-    name: "Bingerville",
-    popularQuartiers: ["Centre-Ville", "Feba", "Botanique", "Akandjé"],
+    id: "environs-daloa",
+    name: "Environs de Daloa",
+    popularQuartiers: [
+      "Axe Daloa - Zaibo",
+      "Axe Daloa - Bédiala",
+      "Axe Daloa - Gonaté",
+      "Périphérie Sud & Ouest",
+    ],
   },
 ];
 
+// Alias for backwards-compatibility
+export const COMMUNES_ABIDJAN = ZONES_DALOA;

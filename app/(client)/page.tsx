@@ -16,8 +16,8 @@ export default function ClientDashboardPage() {
       {/* Welcome banner */}
       <div className="bg-white rounded-3xl p-6 border border-[#E8DEC9] shadow-sm mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold text-[#DE5E06] uppercase tracking-wider">
-            Espace Client FindLiv
+          <span className="text-xs font-bold text-[#E52E2D] uppercase tracking-wider">
+            Espace Client Sika Livraison
           </span>
           <h1 className="text-2xl font-extrabold text-[#1C1814] mt-1">
             Bonjour Kouamé 👋

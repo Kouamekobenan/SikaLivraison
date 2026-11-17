@@ -1,31 +1,36 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #FBF5E8;
+  --canvas: #FAF7F2;
   --surface: #FFFFFF;
-  --surface-muted: #F4ECDB;
-  --ink: #1C1814;
-  --ink-soft: #5C5343;
-  --ink-muted: #7D725E;
+  --surface-muted: #F4EDE2;
+  --ink: #121115;
+  --ink-soft: #4A463D;
+  --ink-muted: #7A7468;
   --border: #E8DEC9;
-  --accent: #FA7410;
-  --accent-pressed: #DE5E06;
-  --accent-soft: #FFF4EA;
-  --on-accent: #1C1814;
-  --success: #2E8B57;
-  --warning: #C98A00;
-  --danger: #D64545;
-  --info: #2F6FB3;
+  
+  /* Sika Livraison Official Colors (Racing Red, Warm Amber & Emerald Trust) */
+  --accent: #E52E2D;
+  --accent-hover: #F03B3A;
+  --accent-pressed: #C71F1E;
+  --accent-soft: #FEECEB;
+  --accent-orange: #FA7410;
+  
+  --on-accent: #FFFFFF;
+  --success: #16A34A;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --info: #2563EB;
 
   --radius-sm: 0.5rem;
   --radius-md: 0.875rem;
   --radius-lg: 1.25rem;
   --radius-xl: 1.75rem;
 
-  --shadow-sm: 0 1px 2px rgba(43, 38, 32, 0.06);
-  --shadow-md: 0 4px 14px rgba(43, 38, 32, 0.08);
-  --shadow-lg: 0 12px 32px rgba(43, 38, 32, 0.12);
-  --shadow-focus: 0 0 0 3px rgba(250, 116, 16, 0.35);
+  --shadow-sm: 0 1px 3px rgba(18, 17, 21, 0.05);
+  --shadow-md: 0 4px 16px rgba(18, 17, 21, 0.08);
+  --shadow-lg: 0 14px 34px rgba(229, 46, 45, 0.12);
+  --shadow-focus: 0 0 0 3px rgba(229, 46, 45, 0.35);
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 200ms;
@@ -48,14 +53,14 @@ body {
   margin: 0;
   background: var(--canvas);
   color: var(--ink);
-  font-family: var(--font-sans), ui-rounded, system-ui, sans-serif;
+  font-family: var(--font-sans), ui-rounded, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 1rem;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, p { margin: 0; }
+h1, h2, h3, h4, p { margin: 0; }
 img, svg { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: inherit; text-decoration: none; }
@@ -64,89 +69,113 @@ a { color: inherit; text-decoration: none; }
 
 .container { width: 100%; max-width: var(--max-width); margin-inline: auto; padding-inline: var(--gutter); }
 
+/* Liquid Glass Elements */
 .liquid-glass {
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.65);
   backdrop-filter: blur(24px) saturate(190%);
   -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow: 
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.9),
-    0 10px 30px -5px rgba(43, 38, 32, 0.05),
-    0 20px 40px -15px rgba(250, 116, 16, 0.05);
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.95),
+    0 10px 30px -5px rgba(18, 17, 21, 0.05),
+    0 20px 40px -15px rgba(229, 46, 45, 0.07);
 }
 
 .liquid-glass-dock {
-  background: rgba(254, 251, 245, 0.65);
+  background: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(28px) saturate(200%);
   -webkit-backdrop-filter: blur(28px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 
     inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 1px 0 rgba(232, 222, 201, 0.4),
-    0 12px 36px -4px rgba(43, 38, 32, 0.06),
-    0 4px 12px -2px rgba(250, 116, 16, 0.04);
+    0 12px 36px -4px rgba(18, 17, 21, 0.08),
+    0 4px 16px -2px rgba(229, 46, 45, 0.08);
 }
 
 .liquid-glass-card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.45) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.55) 100%);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 
     inset 0 1px 1.5px 0 rgba(255, 255, 255, 1),
-    0 14px 30px -10px rgba(43, 38, 32, 0.06);
+    0 12px 30px -8px rgba(18, 17, 21, 0.06);
   transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .liquid-glass-card:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.6) 100%);
-  border-color: rgba(250, 116, 16, 0.35);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.75) 100%);
+  border-color: rgba(229, 46, 45, 0.3);
   transform: translateY(-2px);
   box-shadow: 
     inset 0 1px 2px 0 rgba(255, 255, 255, 1),
-    0 18px 36px -10px rgba(250, 116, 16, 0.12);
+    0 18px 36px -10px rgba(229, 46, 45, 0.16);
 }
 
+/* Sika Red Action Button */
+.liquid-red-button,
 .liquid-amber-button {
-  background: linear-gradient(135deg, #FA7410 0%, #E05F04 100%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, #E52E2D 0%, #C71F1E 100%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: 
-    inset 0 1px 2px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -2px 4px 0 rgba(0, 0, 0, 0.15),
-    0 8px 24px -4px rgba(250, 116, 16, 0.45);
+    inset 0 1px 2px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px 0 rgba(0, 0, 0, 0.18),
+    0 8px 24px -4px rgba(229, 46, 45, 0.42);
   transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.liquid-red-button:hover,
 .liquid-amber-button:hover {
-  background: linear-gradient(135deg, #FF8224 0%, #EB670A 100%);
+  background: linear-gradient(135deg, #F03B3A 0%, #D42524 100%);
   box-shadow: 
-    inset 0 1.5px 3px 0 rgba(255, 255, 255, 0.65),
-    inset 0 -2px 4px 0 rgba(0, 0, 0, 0.15),
-    0 12px 30px -4px rgba(250, 116, 16, 0.55);
+    inset 0 1.5px 3px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2px 4px 0 rgba(0, 0, 0, 0.18),
+    0 12px 30px -4px rgba(229, 46, 45, 0.55);
   transform: translateY(-1px) scale(1.01);
 }
 
+.liquid-red-button:active,
 .liquid-amber-button:active {
   transform: translateY(1px) scale(0.98);
   box-shadow: 
-    inset 0 2px 4px 0 rgba(0, 0, 0, 0.2),
-    0 4px 14px -2px rgba(250, 116, 16, 0.35);
+    inset 0 2px 4px 0 rgba(0, 0, 0, 0.25),
+    0 4px 14px -2px rgba(229, 46, 45, 0.35);
+}
+
+/* WhatsApp Green Action Button */
+.liquid-green-button {
+  background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 
+    inset 0 1px 2px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px 0 rgba(0, 0, 0, 0.15),
+    0 8px 24px -4px rgba(37, 211, 102, 0.4);
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.liquid-green-button:hover {
+  background: linear-gradient(135deg, #2EE06E 0%, #169E8F 100%);
+  box-shadow: 
+    inset 0 1.5px 3px 0 rgba(255, 255, 255, 0.75),
+    0 12px 30px -4px rgba(37, 211, 102, 0.5);
+  transform: translateY(-1px) scale(1.01);
 }
 
 .liquid-pill {
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.7);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 
     inset 0 1px 1px 0 rgba(255, 255, 255, 0.95),
-    0 4px 16px -2px rgba(43, 38, 32, 0.05);
+    0 4px 16px -2px rgba(18, 17, 21, 0.05);
   transition: all 0.2s ease;
 }
 
 .liquid-pill:hover {
-  background: rgba(255, 255, 255, 0.85);
-  border-color: rgba(250, 116, 16, 0.4);
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(229, 46, 45, 0.35);
   transform: translateY(-1px);
 }
 
