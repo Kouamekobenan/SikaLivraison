@@ -1,3 +1,0 @@
-module.exports=[63588,a=>{"use strict";var b=a.i(7997);a.s(["default",0,function(){return(0,b.jsxs)("div",{className:"min-h-screen flex flex-col items-center justify-center p-4 bg-[#FBF5E8]",children:[(0,b.jsx)("div",{className:"w-10 h-10 border-4 border-[#FFA865] border-t-[#FA7410] rounded-full animate-spin mb-3"}),(0,b.jsx)("span",{className:"text-xs font-bold text-[#5C5343]",children:"Chargement FindLiv..."})]})}])},45538,function(a){a.n(a.i(63588))}];
-
-//# sourceMappingURL=app_loading_tsx_0a1flg9zlyjg1._.js.map

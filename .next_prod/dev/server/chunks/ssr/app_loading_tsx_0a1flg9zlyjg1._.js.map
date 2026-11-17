@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/User/Desktop/doc_nelson_projet/findliv/app/loading.tsx"],"sourcesContent":["export default function Loading() {\r\n  return (\r\n    <div className=\"min-h-screen flex flex-col items-center justify-center p-4 bg-[#FBF5E8]\">\r\n      <div className=\"w-10 h-10 border-4 border-[#FFA865] border-t-[#FA7410] rounded-full animate-spin mb-3\" />\r\n      <span className=\"text-xs font-bold text-[#5C5343]\">Chargement FindLiv...</span>\r\n    </div>\r\n  );\r\n}\r\n\r\n"],"names":["Loading","className"],"mappings":";;;;;;AAAe,SAASA;IACtB,qBACE,8OAAC;QAAIC,WAAU;;0BACb,8OAAC;gBAAIA,WAAU;;;;;;0BACf,8OAAC;gBAAKA,WAAU;0BAAmC;;;;;;;;;;;;AAGzD"}}]
-}

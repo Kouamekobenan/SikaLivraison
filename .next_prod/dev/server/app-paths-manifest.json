@@ -1,9 +1,0 @@
-{
-  "/(client)/commander/page": "app/(client)/commander/page.js",
-  "/(client)/profil/page": "app/(client)/profil/page.js",
-  "/livreur/missions/[id]/page": "app/livreur/missions/[id]/page.js",
-  "/livreur/page": "app/livreur/page.js",
-  "/livreur/profil/page": "app/livreur/profil/page.js",
-  "/manifest.webmanifest/route": "app/manifest.webmanifest/route.js",
-  "/page": "app/page.js"
-}
