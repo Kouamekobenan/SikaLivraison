@@ -3,8 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Button } from "../../../components/ui/button";
 import { Input } from "../../../components/ui/input";
+import { authApi } from "../../../lib/api/client";
 import { ArrowLeft } from "lucide-react";
 
 export default function InscriptionPage() {
@@ -12,18 +14,40 @@ export default function InscriptionPage() {
   const [name, setName] = React.useState("");
   const [phone, setPhone] = React.useState("");
   const [role, setRole] = React.useState<"CLIENT" | "RIDER">("CLIENT");
+  const [loading, setLoading] = React.useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (phone.trim()) {
-      router.push(`/verification?phone=${encodeURIComponent(phone.trim())}&role=${role}`);
+    if (!phone.trim()) return;
+    setLoading(true);
+    try {
+      const res = await authApi.requestOtp({
+        phone: phone.trim(),
+        name: name.trim(),
+        role,
+      });
+      if (res.devOtpCode && typeof window !== "undefined") {
+        sessionStorage.setItem("findliv_dev_otp", res.devOtpCode);
+        toast.info(`Code SMS de test : ${res.devOtpCode}`);
+      } else {
+        toast.success("Code SMS envoyé !");
+      }
+      const query = new URLSearchParams({
+        phone: res.phone,
+        role,
+        name: name.trim(),
+      });
+      router.push(`/verification?${query.toString()}`);
+    } catch (err: any) {
+      toast.error(err?.message || "Impossible d’initier l’inscription.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="min-h-screen flex flex-col justify-center items-center bg-[#FBF5E8] px-4 py-12">
       <div className="w-full max-w-md bg-white rounded-3xl p-8 border border-[#E8DEC9] shadow-sm">
-        
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5C5343] hover:text-[#1C1814] mb-6"
@@ -38,7 +62,7 @@ export default function InscriptionPage() {
           </div>
           <div>
             <h1 className="text-xl font-black text-[#1C1814]">Créer un compte</h1>
-            <p className="text-xs text-[#5C5343]">Rejoignez FindLiv Abidjan</p>
+            <p className="text-xs text-[#5C5343]">Rejoignez Sika / FindLiv</p>
           </div>
         </div>
 
@@ -95,13 +119,13 @@ export default function InscriptionPage() {
                     : "border-[#E8DEC9] bg-white text-[#5C5343]"
                 }`}
               >
-                Livreur moto
+                Livreur Pro
               </button>
             </div>
           </div>
 
-          <Button type="submit" size="lg" fullWidth className="mt-4">
-            S&apos;inscrire par SMS
+          <Button type="submit" size="lg" fullWidth disabled={loading} className="mt-4">
+            {loading ? "Envoi du SMS..." : "S'inscrire par SMS"}
           </Button>
         </form>
 
@@ -115,4 +139,3 @@ export default function InscriptionPage() {
     </div>
   );
 }
-

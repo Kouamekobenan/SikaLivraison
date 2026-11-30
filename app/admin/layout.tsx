@@ -1,5 +1,10 @@
+"use client";
+
 import * as React from "react";
 import Link from "next/link";
+import { toast } from "sonner";
+import { useAuth } from "../../context/auth-context";
+import { getRealtimeSocket } from "../../lib/realtime/channels";
 import {
   LayoutDashboard,
   Package,
@@ -9,6 +14,7 @@ import {
   FolderTree,
   Shield,
   ArrowLeft,
+  Smartphone,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -16,6 +22,32 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { user, isAuthenticated } = useAuth();
+
+  // Notification sonore/visuelle globale sur toutes les pages Admin dès qu'un utilisateur demande un code OTP
+  React.useEffect(() => {
+    if (!isAuthenticated || user?.role !== "ADMIN") return;
+    const socket = getRealtimeSocket();
+    if (!socket) return;
+
+    const onOtpRequested = (payload: {
+      phone: string;
+      code: string;
+      requesterName?: string | null;
+      requesterRole?: string | null;
+    }) => {
+      toast.warning(
+        `📱 Code OTP demandé par ${payload.requesterName || payload.phone} (${payload.requesterRole || "CLIENT"}) : ${payload.code}`,
+        { duration: 15000 }
+      );
+    };
+
+    socket.on("admin:otp-requested", onOtpRequested);
+    return () => {
+      socket.off("admin:otp-requested", onOtpRequested);
+    };
+  }, [isAuthenticated, user?.role]);
+
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#FBF5E8] text-[#1C1814]">
       {/* Admin Sidebar */}
@@ -27,7 +59,7 @@ export default function AdminLayout({
             </div>
             <div>
               <span className="font-extrabold text-sm block">FindLiv Admin</span>
-              <span className="text-[10px] text-[#DE5E06] font-semibold">Supervision Abidjan</span>
+              <span className="text-[10px] text-[#DE5E06] font-semibold">Supervision Live</span>
             </div>
           </Link>
           <Link href="/" className="text-xs text-[#7D725E] hover:text-[#1C1814]" title="Retour au site">
@@ -42,6 +74,16 @@ export default function AdminLayout({
           >
             <LayoutDashboard className="w-4 h-4 text-[#DE5E06]" />
             <span>Vue d&apos;ensemble</span>
+          </Link>
+          <Link
+            href="/admin/codes-sms"
+            className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#FFF4EA] text-[#1C1814] border border-[#FFA865]/60 hover:bg-[#FFE8D1] transition-colors"
+          >
+            <span className="flex items-center gap-2.5">
+              <Smartphone className="w-4 h-4 text-[#DE5E06]" />
+              <span>Codes SMS / OTP</span>
+            </span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           </Link>
           <Link
             href="/admin/commandes"
@@ -93,4 +135,3 @@ export default function AdminLayout({
     </div>
   );
 }
-

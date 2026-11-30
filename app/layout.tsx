@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { Toaster } from "sonner";
 import { fontSans } from "../styles/fonts";
 import "../styles/globals.css";
 import { siteConfig } from "../config/site";
+import { AuthProvider } from "../context/auth-context";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://sika-livraison.ci"),
@@ -31,7 +33,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr" className={`${fontSans.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <AuthProvider>
+          {children}
+          <Toaster richColors position="top-center" />
+        </AuthProvider>
+      </body>
     </html>
   );
 }

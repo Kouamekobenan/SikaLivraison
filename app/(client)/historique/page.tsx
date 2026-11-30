@@ -2,20 +2,35 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { MOCK_ORDERS } from "../../../data/mock-orders";
 import { ORDER_STATUS_CONFIG } from "../../../config/order-status";
 import { Badge } from "../../../components/ui/badge";
+import { Button } from "../../../components/ui/button";
+import { useAuth } from "../../../context/auth-context";
+import { ordersApi } from "../../../lib/api/client";
 import { formatXOF } from "../../../lib/utils/format-xof";
-import { ChevronRight, Package, Clock, Filter } from "lucide-react";
+import { Order } from "../../../types/order";
+import { ChevronRight } from "lucide-react";
 
 export default function HistoriquePage() {
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [filter, setFilter] = React.useState<"ALL" | "ACTIVE" | "DONE">("ALL");
+  const [orders, setOrders] = React.useState<Order[]>([]);
+  const [loading, setLoading] = React.useState(true);
 
-  const filteredOrders = MOCK_ORDERS.filter((order) => {
-    if (filter === "ACTIVE") return order.status !== "DELIVERED" && order.status !== "CANCELLED";
-    if (filter === "DONE") return order.status === "DELIVERED";
-    return true;
-  });
+  React.useEffect(() => {
+    if (authLoading) return;
+    if (!isAuthenticated) {
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    ordersApi
+      .listMy(filter)
+      .then((res) => setOrders(res.items || []))
+      .catch(() => setOrders([]))
+      .finally(() => setLoading(false));
+  }, [authLoading, isAuthenticated, filter]);
 
   return (
     <div className="container max-w-3xl mx-auto px-4 py-8">
@@ -25,11 +40,10 @@ export default function HistoriquePage() {
             Historique des courses
           </h1>
           <p className="text-sm text-[#5C5343] mt-0.5">
-            Retrouvez tous vos envois et réceptions à Abidjan.
+            Retrouvez tous vos envois, suivis en cours et réceptions.
           </p>
         </div>
 
-        {/* Filter Pills */}
         <div className="inline-flex p-1 bg-white border border-[#E8DEC9] rounded-xl text-xs font-bold text-[#5C5343]">
           <button
             onClick={() => setFilter("ALL")}
@@ -58,13 +72,39 @@ export default function HistoriquePage() {
         </div>
       </div>
 
-      <div className="space-y-4">
-        {filteredOrders.length === 0 ? (
-          <div className="bg-white rounded-2xl p-8 border border-[#E8DEC9] text-center text-xs text-[#5C5343]">
-            Aucune course trouvée dans cette catégorie.
+      {!authLoading && !isAuthenticated ? (
+        <div className="bg-white rounded-3xl p-8 border border-[#E8DEC9] text-center space-y-4">
+          <h2 className="text-base font-extrabold text-[#1C1814]">
+            Connectez-vous pour retrouver tout votre historique
+          </h2>
+          <p className="text-xs text-[#5C5343]">
+            Identifiez-vous en 10 secondes par code SMS pour consulter vos livraisons passées et actives.
+          </p>
+          <div className="flex justify-center gap-3">
+            <Link href="/connexion">
+              <Button>Se connecter par SMS</Button>
+            </Link>
+            <Link href="/commander">
+              <Button variant="ghost">Commander maintenant</Button>
+            </Link>
           </div>
-        ) : (
-          filteredOrders.map((order) => {
+        </div>
+      ) : loading ? (
+        <div className="bg-white rounded-2xl p-8 border border-[#E8DEC9] text-center text-xs text-[#5C5343]">
+          Chargement de vos courses...
+        </div>
+      ) : orders.length === 0 ? (
+        <div className="bg-white rounded-2xl p-8 border border-[#E8DEC9] text-center space-y-3">
+          <p className="text-xs text-[#5C5343]">
+            Aucune course enregistrée dans cette catégorie pour le moment.
+          </p>
+          <Link href="/commander">
+            <Button size="sm">Passer une première livraison</Button>
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {orders.map((order) => {
             const statusMeta = ORDER_STATUS_CONFIG[order.status];
             return (
               <Link
@@ -87,7 +127,7 @@ export default function HistoriquePage() {
                     </span>
                   </div>
                   <Badge variant={order.status === "DELIVERED" ? "success" : "warning"}>
-                    {statusMeta.label}
+                    {statusMeta?.label || order.status}
                   </Badge>
                 </div>
 
@@ -108,10 +148,9 @@ export default function HistoriquePage() {
                 </div>
               </Link>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
     </div>
   );
 }
-

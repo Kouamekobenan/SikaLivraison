@@ -1,11 +1,13 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CATEGORIES } from "../../../config/categories";
-import { ZONES_DALOA } from "../../../config/communes-abidjan";
+import { toast } from "sonner";
+import { CATEGORIES, Category } from "../../../config/categories";
+import { ZONES_DALOA, Commune } from "../../../config/communes-abidjan";
 import { siteConfig } from "../../../config/site";
+import { useAuth } from "../../../context/auth-context";
+import { catalogApi } from "../../../lib/api/client";
 import { formatXOF } from "../../../lib/utils/format-xof";
 import {
   PackageCheck,
@@ -14,10 +16,8 @@ import {
   ShoppingCart,
   Bus,
   FileCheck,
-  MapPin,
   ArrowRight,
   ArrowLeft,
-  ShieldCheck,
   CheckCircle2,
   Clock,
   Sparkles,
@@ -26,9 +26,7 @@ import {
   Banknote,
   Smartphone,
   ChevronRight,
-  Building2,
   Check,
-  FileText,
 } from "lucide-react";
 
 const ICON_MAP: Record<string, React.ElementType> = {
@@ -40,7 +38,6 @@ const ICON_MAP: Record<string, React.ElementType> = {
   FileCheck,
 };
 
-// Quick chips presets for Daloa
 const POPULAR_PICKUPS = [
   { label: "Gare UTB", zoneId: "gares", landmark: "Guichet Colis Gare UTB Daloa" },
   { label: "Gare SBTA", zoneId: "gares", landmark: "Guichet Bagages Gare SBTA" },
@@ -60,69 +57,141 @@ const POPULAR_DROPOFFS = [
 
 const BUS_COMPANIES = ["Gare UTB", "Gare SBTA", "Gare CTE", "Gare CKS", "Autre / Taxis Brousse"];
 
-export default function CommanderPage() {
+function CommanderContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user } = useAuth();
   const initialCategory = searchParams.get("category") || "colis";
 
-  // Wizard Step: 1 = Service, 2 = Trajet, 3 = Confirmation
-  const [currentStep, setCurrentStep] = React.useState<number>(1);
+  const [categories, setCategories] = React.useState<Category[]>(CATEGORIES);
+  const [zones, setZones] = React.useState<Commune[]>(ZONES_DALOA);
 
-  // Étape 1 : Service choisi
+  const [currentStep, setCurrentStep] = React.useState<number>(1);
   const [selectedCategory, setSelectedCategory] = React.useState(initialCategory);
 
-  // Étape 2 : Trajet
-  // Spécifique gare
   const [busCompany, setBusCompany] = React.useState("Gare UTB");
   const [waybillCode, setWaybillCode] = React.useState("");
 
-  // Point A (Enlèvement)
+  // Point A (Où se trouve l'article à récupérer)
   const [pickupZone, setPickupZone] = React.useState("gares");
   const [pickupLandmark, setPickupLandmark] = React.useState("");
+  const [pickupContactName, setPickupContactName] = React.useState("");
   const [pickupPhone, setPickupPhone] = React.useState("");
 
-  // Point B (Livraison)
+  // Point B (Localisation du destinataire)
   const [dropoffZone, setDropoffZone] = React.useState("tazibouo");
   const [dropoffLandmark, setDropoffLandmark] = React.useState("");
+  const [dropoffContactName, setDropoffContactName] = React.useState("");
   const [dropoffPhone, setDropoffPhone] = React.useState("");
   const [samePhone, setSamePhone] = React.useState(true);
 
-  // Étape 3 : Détails & Paiement
+  // Détails & Paiement
   const [packageTitle, setPackageTitle] = React.useState("");
   const [isUrgent, setIsUrgent] = React.useState(false);
-  const [paymentMethod, setPaymentMethod] = React.useState<"CASH" | "MOBILE_MONEY">("CASH");
+  const [isFragile, setIsFragile] = React.useState(false);
+  const [paymentMethod, setPaymentMethod] = React.useState<"CASH" | "JEKO">("CASH");
 
-  // Synchronise le téléphone si même numéro coché
+  // Devis dynamique backend
+  const [quote, setQuote] = React.useState<{
+    priceXOF: number;
+    distanceKm: number;
+    estimatedMinutes: number;
+  } | null>(null);
+
+  // Charge le catalogue et les zones depuis l'API NestJS
+  React.useEffect(() => {
+    catalogApi
+      .listCategories()
+      .then((cats) => {
+        if (Array.isArray(cats) && cats.length > 0) {
+          setCategories(cats);
+        }
+      })
+      .catch(() => {});
+
+    catalogApi
+      .listZones("Daloa")
+      .then((z) => {
+        if (Array.isArray(z) && z.length > 0) {
+          setZones(
+            z.map((item: any) => ({
+              id: item.slug,
+              name: item.name,
+              popularQuartiers: item.popularQuartiers || [],
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Pré-remplit le numéro si l'utilisateur est connecté
+  React.useEffect(() => {
+    if (user?.phone && !pickupPhone) {
+      setPickupPhone(user.phone);
+      setDropoffContactName(user.name || "");
+    }
+  }, [user, pickupPhone]);
+
   React.useEffect(() => {
     if (samePhone && pickupPhone) {
       setDropoffPhone(pickupPhone);
     }
   }, [samePhone, pickupPhone]);
 
-  // Si l'utilisateur change la catégorie pour "gares", préconfigurer la zone de départ
   React.useEffect(() => {
     if (selectedCategory === "gares") {
       setPickupZone("gares");
     }
   }, [selectedCategory]);
 
-  // Catégorie sélectionnée
-  const categoryObj = CATEGORIES.find((c) => c.slug === selectedCategory) || CATEGORIES[0];
+  // Calcule le devis réel auprès du backend NestJS
+  React.useEffect(() => {
+    let active = true;
+    catalogApi
+      .estimatePrice({
+        categorySlug: selectedCategory,
+        pickupZone,
+        dropoffZone,
+        isUrgent,
+        isFragile,
+      })
+      .then((res) => {
+        if (active) {
+          setQuote({
+            priceXOF: res.priceXOF,
+            distanceKm: res.distanceKm,
+            estimatedMinutes: res.estimatedMinutes,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [selectedCategory, pickupZone, dropoffZone, isUrgent, isFragile]);
 
-  // Calcul du prix et durée estimée pour Daloa
+  const categoryObj =
+    categories.find((c) => c.slug === selectedCategory) || categories[0] || CATEGORIES[0];
+
   const isSameZone = pickupZone === dropoffZone;
   const isGareTrip = selectedCategory === "gares" || pickupZone === "gares";
-  const estimatedMinutes = isSameZone ? 15 : isGareTrip ? 20 : 25;
-  const estimatedPrice =
-    categoryObj.basePrice + (isSameZone ? 0 : 500) + (isUrgent ? 500 : 0);
+  const fallbackMinutes = isSameZone ? 15 : isGareTrip ? 20 : 25;
+  const fallbackPrice =
+    categoryObj.basePrice +
+    (isSameZone ? 0 : 500) +
+    (isUrgent ? 500 : 0) +
+    (isFragile ? 200 : 0);
 
-  // Nom lisible des zones
+  const estimatedMinutes = quote?.estimatedMinutes ?? fallbackMinutes;
+  const estimatedPrice = quote?.priceXOF ?? fallbackPrice;
+  const estimatedDistance = quote?.distanceKm ?? (isSameZone ? 3.5 : 7.2);
+
   const pickupZoneName =
-    ZONES_DALOA.find((z) => z.id === pickupZone)?.name || "Centre de Daloa";
+    zones.find((z) => z.id === pickupZone)?.name || "Centre de Daloa";
   const dropoffZoneName =
-    ZONES_DALOA.find((z) => z.id === dropoffZone)?.name || "Tazibouo";
+    zones.find((z) => z.id === dropoffZone)?.name || "Tazibouo";
 
-  // Navigation Steps
   const goToStep2 = (slug?: string) => {
     if (slug) setSelectedCategory(slug);
     setCurrentStep(2);
@@ -132,38 +201,46 @@ export default function CommanderPage() {
   const goToStep3 = (e: React.FormEvent) => {
     e.preventDefault();
     if (!pickupPhone && !dropoffPhone) {
-      alert("Veuillez renseigner un numéro de téléphone pour joindre le contact.");
+      toast.error("Veuillez renseigner un numéro de téléphone joignable.");
       return;
     }
     setCurrentStep(3);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Finalisation en ligne
   const handleFinalOrder = () => {
     const finalOrder = {
       category: selectedCategory,
+      busCompany: selectedCategory === "gares" ? busCompany : undefined,
+      waybillCode: selectedCategory === "gares" ? waybillCode || undefined : undefined,
       pickup: {
-        commune: selectedCategory === "gares" ? busCompany : pickupZoneName,
-        address: selectedCategory === "gares" ? `Reçu/Bordereau : ${waybillCode || "Non spécifié"}` : pickupLandmark || pickupZoneName,
-        landmark: pickupLandmark,
-        contactName: selectedCategory === "gares" ? `Guichet ${busCompany}` : "Contact Départ",
+        commune: pickupZoneName,
+        address:
+          selectedCategory === "gares"
+            ? `${busCompany} — Bordereau : ${waybillCode || "Non spécifié"}`
+            : pickupLandmark || pickupZoneName,
+        landmark: pickupLandmark || undefined,
+        contactName:
+          pickupContactName.trim() ||
+          (selectedCategory === "gares" ? `Guichet ${busCompany}` : "Contact Départ"),
         contactPhone: pickupPhone || siteConfig.displayPhone,
       },
       dropoff: {
         commune: dropoffZoneName,
         address: dropoffLandmark || dropoffZoneName,
-        landmark: dropoffLandmark,
-        contactName: "Destinataire",
+        landmark: dropoffLandmark || undefined,
+        contactName: dropoffContactName.trim() || user?.name || "Destinataire",
         contactPhone: samePhone ? pickupPhone : dropoffPhone || siteConfig.displayPhone,
       },
       packageTitle:
-        packageTitle ||
+        packageTitle.trim() ||
         (selectedCategory === "gares"
           ? `Retrait Colis ${busCompany} #${waybillCode || "Express"}`
           : categoryObj.name),
+      isUrgent,
+      isFragile,
       price: estimatedPrice,
-      distance: isSameZone ? 3.5 : 7.2,
+      distance: estimatedDistance,
       duration: estimatedMinutes,
       paymentMethod,
     };
@@ -175,7 +252,6 @@ export default function CommanderPage() {
     router.push("/commander/recapitulatif");
   };
 
-  // Génération du lien WhatsApp avec les informations déjà remplies
   const generateWhatsAppOrderUrl = () => {
     const lines = [
       `*NOUVELLE COURSE SIKA LIVRAISON - DALOA* 🏍️`,
@@ -199,8 +275,6 @@ export default function CommanderPage() {
 
   return (
     <div className="container max-w-3xl mx-auto px-4 py-6 sm:py-10">
-      
-      {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E52E2D]/10 text-[#E52E2D] text-xs font-black uppercase tracking-wider mb-1">
@@ -212,7 +286,6 @@ export default function CommanderPage() {
           </h1>
         </div>
 
-        {/* Quick WhatsApp shortcut for instant booking */}
         <a
           href={generateWhatsAppOrderUrl()}
           target="_blank"
@@ -227,8 +300,6 @@ export default function CommanderPage() {
       {/* Stepper Progress Bar */}
       <div className="mb-8 p-3 rounded-2xl bg-white border border-[#E8DEC9] shadow-sm">
         <div className="grid grid-cols-3 gap-2 text-center">
-          
-          {/* Step 1 */}
           <button
             type="button"
             onClick={() => setCurrentStep(1)}
@@ -246,7 +317,6 @@ export default function CommanderPage() {
             <span className="truncate">1. Le Service</span>
           </button>
 
-          {/* Step 2 */}
           <button
             type="button"
             onClick={() => setCurrentStep(2)}
@@ -264,7 +334,6 @@ export default function CommanderPage() {
             <span className="truncate">2. Le Trajet</span>
           </button>
 
-          {/* Step 3 */}
           <button
             type="button"
             onClick={() => {
@@ -281,30 +350,27 @@ export default function CommanderPage() {
             </span>
             <span className="truncate">3. Validation</span>
           </button>
-
         </div>
       </div>
 
-      {/* ======================================================== */}
-      {/* ÉTAPE 1 : CHOIX DU SERVICE                              */}
-      {/* ======================================================== */}
+      {/* ÉTAPE 1 */}
       {currentStep === 1 && (
         <div className="space-y-6 animate-in fade-in duration-300">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-black text-[#121115]">
               Quel service souhaitez-vous commander ?
             </h2>
-            <span className="text-xs text-[#7A7468]">6 options disponibles</span>
+            <span className="text-xs text-[#7A7468]">{categories.length} options disponibles</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const IconComp = ICON_MAP[cat.icon] || PackageCheck;
               const isSelected = selectedCategory === cat.slug;
 
               return (
                 <div
-                  key={cat.id}
+                  key={cat.id || cat.slug}
                   onClick={() => goToStep2(cat.slug)}
                   className={`p-5 rounded-3xl border text-left flex flex-col justify-between transition-all duration-200 cursor-pointer group ${
                     isSelected
@@ -352,31 +418,12 @@ export default function CommanderPage() {
               );
             })}
           </div>
-
-          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8DEC9] flex items-center justify-between">
-            <span className="text-xs text-[#7A7468]">
-              Besoin d&apos;un devis particulier ou hors Daloa ?
-            </span>
-            <a
-              href={siteConfig.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs font-bold text-[#E52E2D] hover:underline flex items-center gap-1"
-            >
-              <span>Discuter avec l&apos;équipe</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* ÉTAPE 2 : LE TRAJET SIMPLIFIÉ & INTELLIGENT             */}
-      {/* ======================================================== */}
+      {/* ÉTAPE 2 */}
       {currentStep === 2 && (
         <form onSubmit={goToStep3} className="space-y-6 animate-in fade-in duration-300">
-          
-          {/* Service Banner */}
           <div className="p-3.5 rounded-2xl bg-white border border-[#E8DEC9] flex items-center justify-between shadow-sm">
             <div className="flex items-center gap-2.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#E52E2D]" />
@@ -393,9 +440,8 @@ export default function CommanderPage() {
             </button>
           </div>
 
-          {/* 1. Point d'enlèvement / Départ */}
+          {/* Point A */}
           <div className="bg-white p-5 sm:p-6 rounded-3xl border border-[#E8DEC9] shadow-sm space-y-4">
-            
             <div className="flex items-center gap-2 pb-2 border-b border-[#E8DEC9]">
               <div className="w-7 h-7 rounded-full bg-[#E52E2D] text-white flex items-center justify-center font-black text-xs">
                 A
@@ -404,15 +450,14 @@ export default function CommanderPage() {
                 <h3 className="font-black text-sm text-[#121115]">
                   {selectedCategory === "gares"
                     ? "Gare de récupération du colis"
-                    : "Lieu d'enlèvement (Point de départ)"}
+                    : "Où se trouve l'article à récupérer ? (Point A)"}
                 </h3>
                 <p className="text-[11px] text-[#7A7468]">
-                  Où le coursier doit-il se rendre en premier ?
+                  Lieu d&apos;enlèvement où le livreur se rend en premier
                 </p>
               </div>
             </div>
 
-            {/* CAS PARTICULIER : RETRAIT EN GARE */}
             {selectedCategory === "gares" ? (
               <div className="space-y-3.5">
                 <div>
@@ -448,24 +493,20 @@ export default function CommanderPage() {
                     onChange={(e) => setWaybillCode(e.target.value)}
                     className="w-full h-11 px-3.5 rounded-xl bg-white border border-[#E8DEC9] text-xs font-bold text-[#121115] focus:outline-none focus:border-[#E52E2D]"
                   />
-                  <p className="text-[11px] text-[#7A7468] mt-1">
-                    Le coursier présentera cette référence au guichet bagages.
-                  </p>
                 </div>
               </div>
             ) : (
-              /* CAS STANDARD : QUARTIER + REPÈRE */
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs font-extrabold text-[#121115] mb-1.5">
-                    Quartier de départ à Daloa :
+                    Quartier de départ :
                   </label>
                   <select
                     value={pickupZone}
                     onChange={(e) => setPickupZone(e.target.value)}
                     className="w-full h-11 px-3.5 rounded-xl bg-white border border-[#E8DEC9] text-xs font-bold text-[#121115] focus:outline-none focus:border-[#E52E2D]"
                   >
-                    {ZONES_DALOA.map((z) => (
+                    {zones.map((z) => (
                       <option key={z.id} value={z.id}>
                         {z.name}
                       </option>
@@ -473,7 +514,6 @@ export default function CommanderPage() {
                   </select>
                 </div>
 
-                {/* Quick Chips presets for departure */}
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
                   <span className="text-[10px] font-bold text-[#7A7468]">Raccourcis :</span>
                   {POPULAR_PICKUPS.map((preset) => (
@@ -493,11 +533,11 @@ export default function CommanderPage() {
 
                 <div>
                   <label className="block text-xs font-extrabold text-[#121115] mb-1.5">
-                    Précision / Repère visuel (Carrefour, commerce, pharmacie...) :
+                    Précision / Repère visuel (restaurant, pharmacie, boutique...) :
                   </label>
                   <input
                     type="text"
-                    placeholder="Ex: En face de la pharmacie, portail bleu, boutique orange..."
+                    placeholder="Ex: En face de la pharmacie, portail bleu..."
                     value={pickupLandmark}
                     onChange={(e) => setPickupLandmark(e.target.value)}
                     className="w-full h-11 px-3.5 rounded-xl bg-white border border-[#E8DEC9] text-xs font-medium text-[#121115] focus:outline-none focus:border-[#E52E2D]"
@@ -506,53 +546,64 @@ export default function CommanderPage() {
               </div>
             )}
 
-            {/* Téléphone de contact */}
-            <div className="pt-2">
-              <label className="block text-xs font-extrabold text-[#121115] mb-1.5">
-                Numéro de téléphone joignable au départ *
-              </label>
-              <div className="relative">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <div>
+                <label className="block text-xs font-extrabold text-[#121115] mb-1.5">
+                  Nom du contact au départ
+                </label>
                 <input
-                  type="tel"
-                  placeholder="Ex : 07 48 77 82 81"
-                  value={pickupPhone}
-                  onChange={(e) => setPickupPhone(e.target.value)}
-                  required
-                  className="w-full h-11 px-3.5 pl-10 rounded-xl bg-white border border-[#E8DEC9] text-xs font-bold text-[#121115] focus:outline-none focus:border-[#E52E2D]"
+                  type="text"
+                  placeholder="Ex : Vendeur / Pharmacie / Moi-même"
+                  value={pickupContactName}
+                  onChange={(e) => setPickupContactName(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-xl bg-white border border-[#E8DEC9] text-xs font-medium text-[#121115] focus:outline-none focus:border-[#E52E2D]"
                 />
-                <Phone className="w-4 h-4 text-[#7A7468] absolute left-3.5 top-3.5 pointer-events-none" />
+              </div>
+              <div>
+                <label className="block text-xs font-extrabold text-[#121115] mb-1.5">
+                  Téléphone joignable au départ *
+                </label>
+                <div className="relative">
+                  <input
+                    type="tel"
+                    placeholder="Ex : 07 48 77 82 81"
+                    value={pickupPhone}
+                    onChange={(e) => setPickupPhone(e.target.value)}
+                    required
+                    className="w-full h-11 px-3.5 pl-10 rounded-xl bg-white border border-[#E8DEC9] text-xs font-bold text-[#121115] focus:outline-none focus:border-[#E52E2D]"
+                  />
+                  <Phone className="w-4 h-4 text-[#7A7468] absolute left-3.5 top-3.5 pointer-events-none" />
+                </div>
               </div>
             </div>
-
           </div>
 
-          {/* 2. Point de livraison / Destination */}
+          {/* Point B */}
           <div className="bg-white p-5 sm:p-6 rounded-3xl border border-[#E8DEC9] shadow-sm space-y-4">
-            
             <div className="flex items-center gap-2 pb-2 border-b border-[#E8DEC9]">
               <div className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-xs">
                 B
               </div>
               <div>
                 <h3 className="font-black text-sm text-[#121115]">
-                  Lieu de livraison (Point d&apos;arrivée)
+                  Localisation de livraison (Destinataire — Point B)
                 </h3>
                 <p className="text-[11px] text-[#7A7468]">
-                  Où et à qui le colis doit-il être remis ?
+                  Où et à qui l&apos;article doit-il être remis ?
                 </p>
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-extrabold text-[#121115] mb-1.5">
-                Quartier de livraison à Daloa :
+                Quartier de livraison :
               </label>
               <select
                 value={dropoffZone}
                 onChange={(e) => setDropoffZone(e.target.value)}
                 className="w-full h-11 px-3.5 rounded-xl bg-white border border-[#E8DEC9] text-xs font-bold text-[#121115] focus:outline-none focus:border-[#E52E2D]"
               >
-                {ZONES_DALOA.map((z) => (
+                {zones.map((z) => (
                   <option key={z.id} value={z.id}>
                     {z.name}
                   </option>
@@ -560,7 +611,6 @@ export default function CommanderPage() {
               </select>
             </div>
 
-            {/* Quick Chips presets for destination */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
               <span className="text-[10px] font-bold text-[#7A7468]">Raccourcis :</span>
               {POPULAR_DROPOFFS.map((preset) => (
@@ -584,15 +634,27 @@ export default function CommanderPage() {
               </label>
               <input
                 type="text"
-                placeholder="Ex: Cité U, Bâtiment C, près de la cour du chef, portail vert..."
+                placeholder="Ex: Cité U, Bâtiment C, portail vert..."
                 value={dropoffLandmark}
                 onChange={(e) => setDropoffLandmark(e.target.value)}
                 className="w-full h-11 px-3.5 rounded-xl bg-white border border-[#E8DEC9] text-xs font-medium text-[#121115] focus:outline-none focus:border-[#E52E2D]"
               />
             </div>
 
-            {/* Option Même Numéro */}
-            <div className="pt-2">
+            <div>
+              <label className="block text-xs font-extrabold text-[#121115] mb-1.5">
+                Nom du destinataire
+              </label>
+              <input
+                type="text"
+                placeholder="Ex : Kouadio Michel"
+                value={dropoffContactName}
+                onChange={(e) => setDropoffContactName(e.target.value)}
+                className="w-full h-11 px-3.5 rounded-xl bg-white border border-[#E8DEC9] text-xs font-medium text-[#121115] focus:outline-none focus:border-[#E52E2D]"
+              />
+            </div>
+
+            <div className="pt-1">
               <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-[#121115]">
                 <input
                   type="checkbox"
@@ -600,7 +662,7 @@ export default function CommanderPage() {
                   onChange={(e) => setSamePhone(e.target.checked)}
                   className="w-4 h-4 rounded text-[#E52E2D] focus:ring-[#E52E2D]"
                 />
-                <span>C&apos;est le même numéro de contact à la livraison</span>
+                <span>C&apos;est le même numéro de téléphone à la livraison</span>
               </label>
 
               {!samePhone && (
@@ -619,10 +681,8 @@ export default function CommanderPage() {
                 </div>
               )}
             </div>
-
           </div>
 
-          {/* Bottom Actions for Step 2 */}
           <div className="flex items-center justify-between gap-3 pt-2">
             <button
               type="button"
@@ -637,24 +697,17 @@ export default function CommanderPage() {
               type="submit"
               className="liquid-red-button px-7 py-3 rounded-2xl text-white text-xs font-black flex items-center gap-2 cursor-pointer shadow-md"
             >
-              <span>Voir le récapitulatif</span>
+              <span>Voir le devis ({formatXOF(estimatedPrice)})</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
-
         </form>
       )}
 
-      {/* ======================================================== */}
-      {/* ÉTAPE 3 : TICKET DE COURSE & CONFIRMATION               */}
-      {/* ======================================================== */}
+      {/* ÉTAPE 3 */}
       {currentStep === 3 && (
         <div className="space-y-6 animate-in fade-in duration-300">
-          
-          {/* Ticket de Course Moderne */}
           <div className="bg-white rounded-3xl p-6 border-2 border-[#E52E2D]/30 shadow-xl relative overflow-hidden">
-            
-            {/* Header Ticket */}
             <div className="flex items-center justify-between pb-4 border-b border-dashed border-[#E8DEC9] mb-4">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-[#E52E2D] block">
@@ -668,14 +721,12 @@ export default function CommanderPage() {
                 <span className="text-[10px] text-[#7A7468] block">Délai estimé</span>
                 <span className="text-xs font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
                   <Clock className="w-3 h-3" />
-                  ~{estimatedMinutes} min
+                  ~{estimatedMinutes} min ({estimatedDistance} km)
                 </span>
               </div>
             </div>
 
-            {/* Itinéraire Résumé */}
             <div className="space-y-3.5 mb-5 text-xs">
-              
               <div className="flex items-start gap-3">
                 <div className="w-6 h-6 rounded-full bg-[#E52E2D] text-white flex items-center justify-center font-black text-[11px] shrink-0 mt-0.5">
                   A
@@ -705,34 +756,43 @@ export default function CommanderPage() {
                   </p>
                 </div>
               </div>
-
             </div>
 
-            {/* Détail du paquet & options */}
             <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8DEC9] space-y-2 mb-5">
               <label className="block text-[11px] font-bold text-[#121115]">
-                Note rapide pour le livreur (Optionnel) :
+                Description de l&apos;article à livrer :
               </label>
               <input
                 type="text"
-                placeholder="Ex : Colis fragile, demander Kouassi à la cour, etc."
+                placeholder="Ex : Plat d'attiéké poisson, boîte de médicaments, colis fragile..."
                 value={packageTitle}
                 onChange={(e) => setPackageTitle(e.target.value)}
                 className="w-full h-10 px-3 rounded-xl bg-white border border-[#E8DEC9] text-xs text-[#121115] focus:outline-none focus:border-[#E52E2D]"
               />
 
-              <label className="flex items-center gap-2 pt-1 cursor-pointer select-none text-[11px] font-bold text-[#121115]">
-                <input
-                  type="checkbox"
-                  checked={isUrgent}
-                  onChange={(e) => setIsUrgent(e.target.checked)}
-                  className="w-4 h-4 rounded text-[#E52E2D] focus:ring-[#E52E2D]"
-                />
-                <span>Course Express Prioritaire (+500 FCFA)</span>
-              </label>
+              <div className="flex flex-wrap gap-4 pt-1">
+                <label className="flex items-center gap-2 cursor-pointer select-none text-[11px] font-bold text-[#121115]">
+                  <input
+                    type="checkbox"
+                    checked={isUrgent}
+                    onChange={(e) => setIsUrgent(e.target.checked)}
+                    className="w-4 h-4 rounded text-[#E52E2D] focus:ring-[#E52E2D]"
+                  />
+                  <span>Course Express Prioritaire (+500 FCFA)</span>
+                </label>
+
+                <label className="flex items-center gap-2 cursor-pointer select-none text-[11px] font-bold text-[#121115]">
+                  <input
+                    type="checkbox"
+                    checked={isFragile}
+                    onChange={(e) => setIsFragile(e.target.checked)}
+                    className="w-4 h-4 rounded text-[#E52E2D] focus:ring-[#E52E2D]"
+                  />
+                  <span>Colis Fragile (+200 FCFA)</span>
+                </label>
+              </div>
             </div>
 
-            {/* Mode de règlement */}
             <div className="mb-5">
               <label className="block text-xs font-black uppercase text-[#7A7468] mb-2">
                 Mode de règlement souhaité :
@@ -748,25 +808,24 @@ export default function CommanderPage() {
                   }`}
                 >
                   <Banknote className="w-4 h-4" />
-                  <span>Espèces à la livraison</span>
+                  <span>Espèces (Cash)</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setPaymentMethod("MOBILE_MONEY")}
+                  onClick={() => setPaymentMethod("JEKO")}
                   className={`p-3 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all ${
-                    paymentMethod === "MOBILE_MONEY"
+                    paymentMethod === "JEKO"
                       ? "border-emerald-600 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-600/20"
                       : "border-[#E8DEC9] bg-white text-[#4A463D] hover:bg-neutral-50"
                   }`}
                 >
                   <Smartphone className="w-4 h-4" />
-                  <span>Wave / Mobile Money</span>
+                  <span>Jèko / Mobile Money</span>
                 </button>
               </div>
             </div>
 
-            {/* Prix Total */}
             <div className="pt-4 border-t border-[#E8DEC9] flex items-baseline justify-between">
               <div>
                 <span className="text-[11px] text-[#7A7468] font-bold block">
@@ -778,59 +837,32 @@ export default function CommanderPage() {
               </div>
               <div className="text-right">
                 <span className="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg">
-                  Code de sécurité fourni
+                  Code secret fourni
                 </span>
               </div>
             </div>
-
           </div>
 
-          {/* Validation Options */}
           <div className="space-y-3">
-            
-            {/* Primary Action: Direct Web Confirmation */}
             <button
               type="button"
               onClick={handleFinalOrder}
               className="liquid-red-button w-full h-13 rounded-2xl text-white font-black text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg hover:shadow-xl transition-all"
             >
               <CheckCircle2 className="w-5 h-5" />
-              <span>Confirmer la livraison & Attribuer un coursier</span>
+              <span>Continuer vers la confirmation</span>
             </button>
-
-            {/* Secondary Action: Instant WhatsApp Send */}
-            <a
-              href={generateWhatsAppOrderUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-md"
-            >
-              <MessageCircle className="w-4 h-4 fill-current" />
-              <span>Transmettre cette course directement sur WhatsApp</span>
-            </a>
-
-            {/* Back Button */}
-            <button
-              type="button"
-              onClick={() => setCurrentStep(2)}
-              className="w-full py-2.5 text-xs font-bold text-[#7A7468] hover:text-[#121115] transition-colors"
-            >
-              ← Modifier les informations du trajet
-            </button>
-
           </div>
-
-          {/* Reassurance Footer */}
-          <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8DEC9] flex items-center justify-center gap-2 text-xs text-[#4A463D] text-center">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>
-              Chez Sika Livraison, l&apos;efficacité, la rapidité et la confiance font la différence.
-            </span>
-          </div>
-
         </div>
       )}
-
     </div>
+  );
+}
+
+export default function CommanderPage() {
+  return (
+    <React.Suspense fallback={<div className="min-h-[60vh]" />}>
+      <CommanderContent />
+    </React.Suspense>
   );
 }
