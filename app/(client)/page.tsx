@@ -31,11 +31,11 @@ export default function ClientDashboardPage() {
   }, [authLoading, isAuthenticated]);
 
   return (
-    <div className="container max-w-4xl mx-auto px-4 py-6">
+    <div className="container max-w-4xl mx-auto px-4 py-8 sm:py-10">
       {/* Welcome banner */}
-      <div className="bg-white rounded-3xl p-6 border border-[#E8DEC9] shadow-sm mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <span className="text-xs font-bold text-[#E52E2D] uppercase tracking-wider">
+      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8DEC9]/70 shadow-[0_1px_2px_rgba(28,24,20,0.04),0_8px_24px_-12px_rgba(28,24,20,0.08)] mb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="space-y-1.5">
+          <span className="text-[11px] font-bold text-[#E52E2D] uppercase tracking-[0.14em]">
             Espace Client Sika Livraison
           </span>
           <h1 className="text-2xl font-extrabold text-[#1C1814] mt-1">
@@ -45,18 +45,21 @@ export default function ClientDashboardPage() {
             Besoin d&apos;envoyer ou de faire récupérer un colis à Daloa aujourd&apos;hui ?
           </p>
         </div>
-        <Link href="/commander">
-          <Button size="md" className="gap-2">
+        <Link
+          href="/commander"
+          className="w-full sm:w-auto rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FA7410] focus-visible:ring-offset-2"
+        >
+          <Button size="md" className="gap-2 w-full sm:w-auto">
             <PlusCircle className="w-5 h-5" />
             <span>Nouvelle livraison</span>
           </Button>
         </Link>
-      </div>
+      </section>
 
       {/* Active deliveries section */}
-      <div className="mb-8">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-extrabold text-[#1C1814] flex items-center gap-2">
+      <section className="mb-10">
+        <div className="flex items-center justify-between mb-5 px-1">
+          <h2 className="text-lg font-extrabold text-[#1C1814] tracking-tight flex items-center gap-2.5">
             <span>Livraisons en cours</span>
             {activeOrders.length > 0 && (
               <span className="w-6 h-6 rounded-full bg-[#E52E2D] text-white text-xs font-extrabold flex items-center justify-center">
@@ -95,9 +98,10 @@ export default function ClientDashboardPage() {
                   href={`/suivi/${order.trackingNumber}`}
                   className="block bg-white rounded-2xl p-5 border border-[#E8DEC9] hover:border-[#E52E2D] transition-all shadow-sm group"
                 >
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="font-extrabold text-sm text-[#1C1814]">
+                  {/* Header */}
+                  <div className="flex items-start justify-between gap-3 mb-5">
+                    <div className="min-w-0">
+                      <p className="font-extrabold text-sm text-[#1C1814] tracking-tight">
                         {order.trackingNumber}
                       </span>
                       <span className="text-xs text-[#7D725E]">
@@ -124,9 +128,9 @@ export default function ClientDashboardPage() {
                         </span>
                       </div>
                     </div>
-                    <div className="flex items-start gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#2E8B57] mt-1 shrink-0" />
-                      <div>
+                    <div className="relative flex items-start gap-3">
+                      <div className="relative z-10 w-2.5 h-2.5 rounded-full bg-[#2E8B57] mt-[3px] shrink-0 ring-4 ring-white" />
+                      <div className="min-w-0 leading-relaxed">
                         <span className="font-semibold text-[#1C1814]">Destination : </span>
                         <span className="text-[#5C5343]">
                           {order.dropoff.commune} ({order.dropoff.address})
@@ -146,7 +150,7 @@ export default function ClientDashboardPage() {
                     )}
                     <div className="flex items-center gap-1 font-bold text-[#1C1814] group-hover:text-[#E52E2D]">
                       <span>Suivre en direct</span>
-                      <ChevronRight className="w-4 h-4" />
+                      <ChevronRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                     </div>
                   </div>
                 </Link>
@@ -154,7 +158,7 @@ export default function ClientDashboardPage() {
             })}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
