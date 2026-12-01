@@ -99,14 +99,14 @@ export default function ClientDashboardPage() {
                   className="block bg-white rounded-2xl p-5 border border-[#E8DEC9] hover:border-[#E52E2D] transition-all shadow-sm group"
                 >
                   {/* Header */}
-                  <div className="flex items-start justify-between gap-3 mb-5">
+                  <div className="flex items-start justify-between gap-3 mb-4">
                     <div className="min-w-0">
                       <p className="font-extrabold text-sm text-[#1C1814] tracking-tight">
                         {order.trackingNumber}
-                      </span>
-                      <span className="text-xs text-[#7D725E]">
-                        • {order.packageDetails.title}
-                      </span>
+                      </p>
+                      <p className="text-xs text-[#7D725E] mt-0.5 truncate">
+                        {order.packageDetails.title}
+                      </p>
                     </div>
                     <Badge
                       variant={
@@ -118,8 +118,8 @@ export default function ClientDashboardPage() {
                   </div>
 
                   {/* Route points */}
-                  <div className="space-y-2 text-xs py-2 border-y border-[#E8DEC9]/50">
-                    <div className="flex items-start gap-2">
+                  <div className="space-y-2.5 text-xs py-2.5 border-y border-[#E8DEC9]/50">
+                    <div className="flex items-start gap-2.5">
                       <div className="w-2.5 h-2.5 rounded-full bg-[#E52E2D] mt-1 shrink-0" />
                       <div>
                         <span className="font-semibold text-[#1C1814]">Enlèvement : </span>
@@ -128,9 +128,9 @@ export default function ClientDashboardPage() {
                         </span>
                       </div>
                     </div>
-                    <div className="relative flex items-start gap-3">
-                      <div className="relative z-10 w-2.5 h-2.5 rounded-full bg-[#2E8B57] mt-[3px] shrink-0 ring-4 ring-white" />
-                      <div className="min-w-0 leading-relaxed">
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#2E8B57] mt-1 shrink-0" />
+                      <div>
                         <span className="font-semibold text-[#1C1814]">Destination : </span>
                         <span className="text-[#5C5343]">
                           {order.dropoff.commune} ({order.dropoff.address})
