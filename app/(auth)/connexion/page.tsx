@@ -8,7 +8,7 @@ import { Button } from "../../../components/ui/button";
 import { Input } from "../../../components/ui/input";
 import { useAuth } from "../../../context/auth-context";
 import { authApi } from "../../../lib/api/client";
-import { ArrowLeft, Shield } from "lucide-react";
+import { ArrowLeft, Shield, Bike } from "lucide-react";
 
 export default function ConnexionPage() {
   const router = useRouter();
@@ -85,17 +85,17 @@ export default function ConnexionPage() {
         </div>
 
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-[#FA7410] flex items-center justify-center font-black text-2xl text-[#1C1814]">
-            FL
+          <div className="w-11 h-11 rounded-xl bg-[#E52E2D] flex items-center justify-center text-white shrink-0">
+            <Bike className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-[#1C1814]">
-              {mode === "OTP" ? "Connexion" : "Administration FindLiv"}
+            <h1 className="text-xl font-black text-[#121115]">
+              {mode === "OTP" ? "Connexion" : "Administration Sika"}
             </h1>
-            <p className="text-xs text-[#5C5343]">
+            <p className="text-xs text-[#7A7468]">
               {mode === "OTP"
-                ? "Espace Client & Livreur Pro"
-                : "Connexion sécurisée superviseur"}
+                ? "Espace Client & Livreur — Daloa"
+                : "Accès superviseur"}
             </p>
           </div>
         </div>
@@ -152,9 +152,9 @@ export default function ConnexionPage() {
           </form>
         )}
 
-        <div className="mt-6 pt-6 border-t border-[#E8DEC9] text-center text-xs text-[#5C5343]">
-          Nouveau sur FindLiv ?{" "}
-          <Link href="/inscription" className="font-bold text-[#DE5E06] hover:underline">
+        <div className="mt-6 pt-6 border-t border-[#E8DEC9] text-center text-xs text-[#4A463D]">
+          Nouveau sur Sika Livraison ?{" "}
+          <Link href="/inscription" className="font-bold text-[#E52E2D] hover:underline">
             Créer un compte
           </Link>
         </div>

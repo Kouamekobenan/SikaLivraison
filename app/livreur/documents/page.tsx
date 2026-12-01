@@ -1,17 +1,18 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { Button } from "../../../components/ui/button";
 import { Badge } from "../../../components/ui/badge";
 import { ridersApi } from "../../../lib/api/client";
-import { FileText, CheckCircle2, Clock } from "lucide-react";
+import { FileText, CheckCircle2, Clock, ChevronLeft } from "lucide-react";
 
 const DOC_TYPES = [
-  { type: "CNI", label: "Pièce d'identité (CNI / Passeport)" },
-  { type: "DRIVER_LICENSE", label: "Permis de conduire (Catégorie A / B)" },
-  { type: "VEHICLE_REGISTRATION", label: "Carte grise du véhicule" },
-  { type: "INSURANCE", label: "Attestation d'assurance en cours" },
+  { type: "CNI", label: "Pièce d'identité (CNI / Attestation)" },
+  { type: "DRIVER_LICENSE", label: "Permis de conduire" },
+  { type: "VEHICLE_REGISTRATION", label: "Carte grise / Vignette moto" },
+  { type: "INSURANCE", label: "Assurance en cours de validité" },
 ] as const;
 
 export default function RiderDocumentsPage() {
@@ -46,7 +47,7 @@ export default function RiderDocumentsPage() {
         fileUrl: fileUrl.trim(),
         documentNumber: documentNumber.trim() || undefined,
       });
-      toast.success("Pièce justificative transmise pour vérification !");
+      toast.success("Pièce transmise pour vérification !");
       setFileUrl("");
       setDocumentNumber("");
       loadDocs();
@@ -58,43 +59,50 @@ export default function RiderDocumentsPage() {
   };
 
   return (
-    <div className="container max-w-2xl mx-auto px-4 py-6 space-y-6">
+    <div className="container max-w-2xl mx-auto px-4 py-5 sm:py-8 space-y-5">
       <div>
-        <h1 className="text-2xl font-black text-[#1C1814] mb-1">
-          Mes Pièces KYC Pro
+        <Link
+          href="/livreur/profil"
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#4A463D] hover:text-[#121115] mb-3"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>Retour au profil</span>
+        </Link>
+        <h1 className="text-xl sm:text-2xl font-black text-[#121115]">
+          Mes pièces justificatives
         </h1>
-        <p className="text-xs text-[#5C5343]">
-          Vérification administrative pour obtenir le badge Coursier Vérifié FindLiv.
+        <p className="text-xs text-[#7A7468]">
+          Documents requis pour valider votre compte livreur Sika.
         </p>
       </div>
 
-      <div className="bg-white rounded-3xl p-6 border border-[#E8DEC9] shadow-sm space-y-3">
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E8DEC9] space-y-2.5">
         {DOC_TYPES.map((item) => {
           const existing = docs.find((d) => d.type === item.type);
           return (
             <div
               key={item.type}
-              className="flex items-center justify-between p-3.5 rounded-2xl bg-[#FBF5E8]"
+              className="flex items-center justify-between gap-2 p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8DEC9]"
             >
               <div className="flex items-center gap-3">
-                <FileText className="w-5 h-5 text-[#DE5E06]" />
+                <FileText className="w-4 h-4 text-[#E52E2D] shrink-0" />
                 <div>
-                  <span className="text-xs font-bold text-[#1C1814] block">
+                  <span className="text-xs font-bold text-[#121115] block">
                     {item.label}
                   </span>
-                  <span className="text-[10px] text-[#7D725E]">
+                  <span className="text-[11px] text-[#7A7468]">
                     {existing
-                      ? `Réf: ${existing.documentNumber || "Fournie"}`
+                      ? `N° ${existing.documentNumber || "fourni"}`
                       : "Non transmis"}
                   </span>
                 </div>
               </div>
               {existing?.status === "APPROVED" ? (
-                <CheckCircle2 className="w-5 h-5 text-[#2E8B57]" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
               ) : existing ? (
                 <Badge variant="warning">{existing.status}</Badge>
               ) : (
-                <Clock className="w-4 h-4 text-[#7D725E]" />
+                <Clock className="w-4 h-4 text-[#7A7468] shrink-0" />
               )}
             </div>
           );
@@ -103,15 +111,15 @@ export default function RiderDocumentsPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-3xl p-6 border border-[#E8DEC9] shadow-sm space-y-4"
+        className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E8DEC9] space-y-3.5"
       >
-        <h2 className="text-sm font-extrabold text-[#1C1814]">
-          Ajouter ou mettre à jour une pièce
+        <h2 className="text-sm font-extrabold text-[#121115]">
+          Envoyer ou mettre à jour une pièce
         </h2>
         <select
           value={selectedType}
           onChange={(e) => setSelectedType(e.target.value as any)}
-          className="w-full h-11 px-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC9] text-xs font-bold text-[#1C1814]"
+          className="w-full h-11 px-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8DEC9] text-xs font-bold text-[#121115] focus:bg-white focus:outline-none focus:border-[#E52E2D]"
         >
           {DOC_TYPES.map((d) => (
             <option key={d.type} value={d.type}>
@@ -122,23 +130,23 @@ export default function RiderDocumentsPage() {
 
         <input
           type="text"
-          placeholder="Numéro de pièce / permis (Optionnel)"
+          placeholder="Numéro de pièce ou permis (optionnel)"
           value={documentNumber}
           onChange={(e) => setDocumentNumber(e.target.value)}
-          className="w-full h-11 px-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC9] text-xs"
+          className="w-full h-11 px-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8DEC9] text-xs text-[#121115] focus:bg-white focus:outline-none focus:border-[#E52E2D]"
         />
 
         <input
           type="url"
-          placeholder="Lien du scan ou photo du document (https://...)"
+          placeholder="Lien photo / scan du document (https://...)"
           value={fileUrl}
           onChange={(e) => setFileUrl(e.target.value)}
           required
-          className="w-full h-11 px-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC9] text-xs"
+          className="w-full h-11 px-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8DEC9] text-xs text-[#121115] focus:bg-white focus:outline-none focus:border-[#E52E2D]"
         />
 
-        <Button type="submit" fullWidth disabled={submitting}>
-          {submitting ? "Envoi..." : "Soumettre le document"}
+        <Button type="submit" size="md" fullWidth disabled={submitting}>
+          {submitting ? "Envoi..." : "Enregistrer le document"}
         </Button>
       </form>
     </div>

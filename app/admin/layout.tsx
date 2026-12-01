@@ -15,6 +15,8 @@ import {
   Shield,
   ArrowLeft,
   Smartphone,
+  Users,
+  BarChart3,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -100,11 +102,25 @@ export default function AdminLayout({
             <span>Livreurs & Validation</span>
           </Link>
           <Link
+            href="/admin/utilisateurs"
+            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#FBF5E8] hover:text-[#1C1814] transition-colors"
+          >
+            <Users className="w-4 h-4 text-[#DE5E06]" />
+            <span>Utilisateurs</span>
+          </Link>
+          <Link
             href="/admin/tarifs"
             className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#FBF5E8] hover:text-[#1C1814] transition-colors"
           >
             <CreditCard className="w-4 h-4 text-[#DE5E06]" />
             <span>Grille Tarifaire</span>
+          </Link>
+          <Link
+            href="/admin/statistiques"
+            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#FBF5E8] hover:text-[#1C1814] transition-colors"
+          >
+            <BarChart3 className="w-4 h-4 text-[#DE5E06]" />
+            <span>Statistiques</span>
           </Link>
           <Link
             href="/admin/litiges"

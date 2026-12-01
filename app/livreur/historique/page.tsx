@@ -19,46 +19,48 @@ export default function RiderHistoriquePage() {
   }, []);
 
   return (
-    <div className="container max-w-2xl mx-auto px-4 py-6">
-      <h1 className="text-2xl font-black text-[#1C1814] mb-2">
-        Historique de mes prestations
-      </h1>
-      <p className="text-xs text-[#5C5343] mb-6">
-        Courses effectuées et rémunérées sur votre compte Pro.
-      </p>
+    <div className="container max-w-2xl mx-auto px-4 py-5 sm:py-8 space-y-5">
+      <div>
+        <h1 className="text-xl sm:text-2xl font-black text-[#121115]">
+          Historique des courses
+        </h1>
+        <p className="text-xs text-[#7A7468]">
+          Toutes vos livraisons effectuées avec Sika Livraison.
+        </p>
+      </div>
 
       {loading ? (
-        <div className="bg-white rounded-2xl p-6 border border-[#E8DEC9] text-center text-xs text-[#5C5343]">
-          Chargement...
+        <div className="bg-white rounded-2xl p-8 border border-[#E8DEC9] text-center text-xs text-[#7A7468]">
+          Chargement de l&apos;historique...
         </div>
       ) : completed.length === 0 ? (
-        <div className="bg-white rounded-2xl p-6 border border-[#E8DEC9] text-center text-xs text-[#5C5343]">
-          Aucune prestation terminée pour le moment.
+        <div className="bg-white rounded-2xl p-8 border border-[#E8DEC9] text-center text-xs text-[#7A7468]">
+          Aucune course terminée pour le moment.
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {completed.map((o) => (
             <div
               key={o.id}
-              className="bg-white rounded-2xl p-4 border border-[#E8DEC9] shadow-sm flex items-center justify-between"
+              className="bg-white rounded-2xl p-4 border border-[#E8DEC9] flex items-center justify-between gap-3"
             >
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-black text-[#DE5E06]">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-black text-[#E52E2D]">
                     {o.trackingNumber}
                   </span>
-                  <span className="text-[10px] text-[#2E8B57] font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> {o.status}
+                  <span className="text-[11px] text-emerald-700 font-bold inline-flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Livrée
                   </span>
                 </div>
-                <p className="text-xs font-bold text-[#1C1814]">
+                <p className="text-xs sm:text-sm font-bold text-[#121115]">
                   {o.packageDetails.title}
                 </p>
-                <p className="text-[11px] text-[#7D725E]">
-                  {o.pickup.commune} ➔ {o.dropoff.commune}
+                <p className="text-xs text-[#7A7468]">
+                  {o.pickup.commune} → {o.dropoff.commune}
                 </p>
               </div>
-              <span className="text-sm font-black text-[#1C1814]">
+              <span className="text-sm sm:text-base font-black text-[#121115] shrink-0">
                 {formatXOF(o.pricing.priceXOF)}
               </span>
             </div>

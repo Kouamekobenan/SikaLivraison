@@ -11,6 +11,12 @@ import { useAuth } from "../../../context/auth-context";
 import { ridersApi } from "../../../lib/api/client";
 import { Bike, ArrowLeft, CheckCircle2 } from "lucide-react";
 
+const VEHICLE_LABELS: Record<"MOTO" | "VELO" | "VOITURE", string> = {
+  MOTO: "Moto",
+  VELO: "Vélo",
+  VOITURE: "Voiture",
+};
+
 export default function RiderOnboardingPage() {
   const router = useRouter();
   const { user, isAuthenticated, refreshProfile } = useAuth();
@@ -18,7 +24,9 @@ export default function RiderOnboardingPage() {
   const [fullName, setFullName] = React.useState(user?.name || "");
   const [whatsappPhone, setWhatsappPhone] = React.useState(user?.phone || "");
   const [primaryZone, setPrimaryZone] = React.useState(ZONES_DALOA[0].name);
-  const [vehicleType, setVehicleType] = React.useState<"MOTO" | "VOITURE" | "VELO">("MOTO");
+  const [vehicleType, setVehicleType] = React.useState<"MOTO" | "VOITURE" | "VELO">(
+    "MOTO"
+  );
   const [vehicleModel, setVehicleModel] = React.useState("");
   const [plateNumber, setPlateNumber] = React.useState("");
 
@@ -35,8 +43,8 @@ export default function RiderOnboardingPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAuthenticated) {
-      toast.info("Connectez-vous ou inscrivez-vous d’abord par SMS en tant que Livreur Pro.");
-      router.push("/inscription");
+      toast.info("Créez d'abord votre compte livreur par SMS.");
+      router.push("/inscription?role=RIDER");
       return;
     }
 
@@ -52,94 +60,99 @@ export default function RiderOnboardingPage() {
       });
       await refreshProfile();
       setSubmitted(true);
-      toast.success("Espace Livreur Pro configuré avec succès !");
+      toast.success("Profil livreur enregistré !");
       setTimeout(() => {
         router.push("/livreur");
-      }, 1500);
+      }, 1200);
     } catch (err: any) {
-      toast.error(err?.message || "Erreur lors de l’enregistrement du dossier.");
+      toast.error(err?.message || "Erreur lors de l’enregistrement du profil.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="container max-w-xl mx-auto px-4 py-8">
+    <div className="container max-w-lg mx-auto px-4 py-6 sm:py-10">
       <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5C5343] hover:text-[#1C1814] mb-6"
+        href="/livreur"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4A463D] hover:text-[#121115] mb-4"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>Retour</span>
       </Link>
 
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8DEC9] shadow-sm">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-[#FFF4EA] text-[#DE5E06] flex items-center justify-center">
-            <Bike className="w-6 h-6" />
+      <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#E8DEC9]">
+        <div className="flex items-center gap-3 mb-5">
+          <div className="w-11 h-11 rounded-xl bg-[#E52E2D]/10 text-[#E52E2D] flex items-center justify-center shrink-0">
+            <Bike className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-[#1C1814]">
-              Devenir Livreur Pro
+            <h1 className="text-lg sm:text-xl font-black text-[#121115]">
+              Devenir Livreur Sika
             </h1>
-            <p className="text-xs text-[#5C5343]">
-              Activez votre espace professionnel et recevez des demandes de course
+            <p className="text-xs text-[#7A7468]">
+              Renseignez votre véhicule et votre secteur à Daloa.
             </p>
           </div>
         </div>
 
         {submitted ? (
-          <div className="p-6 rounded-2xl bg-[#E4F4EA] border border-[#A3D9B5] text-center space-y-2">
-            <CheckCircle2 className="w-8 h-8 text-[#2E8B57] mx-auto" />
-            <h2 className="text-base font-black text-[#2E8B57]">
-              Dossier coursier enregistré !
+          <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
+            <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
+            <h2 className="text-base font-black text-emerald-700">
+              Profil livreur activé !
             </h2>
-            <p className="text-xs text-[#5C5343]">
-              Redirection vers votre tableau de bord Livreur Pro...
+            <p className="text-xs text-[#4A463D]">
+              Redirection vers votre tableau de bord...
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
-              label="Nom et Prénoms *"
-              placeholder="Ex: Bakayoko Souleymane"
+              label="Nom et Prénom *"
+              placeholder="Ex : Bakayoko Souleymane"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               required
             />
             <Input
-              label="Numéro de téléphone WhatsApp *"
-              placeholder="+225 07 00 00 00 00"
+              label="Numéro WhatsApp *"
+              placeholder="07 00 00 00 00"
               value={whatsappPhone}
               onChange={(e) => setWhatsappPhone(e.target.value)}
               required
             />
 
-            <div className="grid grid-cols-3 gap-2">
-              {(["MOTO", "VELO", "VOITURE"] as const).map((vt) => (
-                <button
-                  type="button"
-                  key={vt}
-                  onClick={() => setVehicleType(vt)}
-                  className={`py-2.5 rounded-xl border text-xs font-bold cursor-pointer ${
-                    vehicleType === vt
-                      ? "bg-[#FFF4EA] border-[#FA7410] text-[#1C1814]"
-                      : "bg-white border-[#E8DEC9] text-[#5C5343]"
-                  }`}
-                >
-                  {vt}
-                </button>
-              ))}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-[#121115] block">
+                Type d&apos;engin
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {(["MOTO", "VELO", "VOITURE"] as const).map((vt) => (
+                  <button
+                    type="button"
+                    key={vt}
+                    onClick={() => setVehicleType(vt)}
+                    className={`h-10 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
+                      vehicleType === vt
+                        ? "bg-[#E52E2D] border-[#E52E2D] text-white"
+                        : "bg-[#FAF7F2] border-[#E8DEC9] text-[#4A463D]"
+                    }`}
+                  >
+                    {VEHICLE_LABELS[vt]}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="flex flex-col gap-1.5 text-left">
-              <label className="text-xs font-bold text-[#1C1814]">
-                Zone principale d&apos;activité
+            <div className="space-y-1.5 text-left">
+              <label className="text-xs font-bold text-[#121115] block">
+                Quartier principal à Daloa
               </label>
               <select
                 value={primaryZone}
                 onChange={(e) => setPrimaryZone(e.target.value)}
-                className="w-full h-12 px-3 rounded-xl bg-white border border-[#E8DEC9] text-sm font-medium text-[#1C1814]"
+                className="w-full h-11 px-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC9] text-xs font-bold text-[#121115] focus:bg-white focus:outline-none focus:border-[#E52E2D]"
               >
                 {ZONES_DALOA.map((c) => (
                   <option key={c.id} value={c.name}>
@@ -150,22 +163,22 @@ export default function RiderOnboardingPage() {
             </div>
 
             <Input
-              label="Modèle d'engin *"
-              placeholder="Ex: Moto Haojue 125 / Yamaha YBR"
+              label="Modèle de moto / véhicule *"
+              placeholder="Ex : Haojue 125, KTM, Yamaha"
               value={vehicleModel}
               onChange={(e) => setVehicleModel(e.target.value)}
               required
             />
             <Input
-              label="Numéro d'immatriculation (Plaque) *"
-              placeholder="Ex: 6241 DL 01"
+              label="Plaque d'immatriculation *"
+              placeholder="Ex : 6241 DL 01"
               value={plateNumber}
               onChange={(e) => setPlateNumber(e.target.value)}
               required
             />
 
-            <Button type="submit" size="lg" fullWidth disabled={submitting} className="mt-4">
-              {submitting ? "Enregistrement..." : "Activer mon Espace Livreur Pro"}
+            <Button type="submit" size="md" fullWidth disabled={submitting}>
+              {submitting ? "Enregistrement..." : "Activer mon compte livreur"}
             </Button>
           </form>
         )}

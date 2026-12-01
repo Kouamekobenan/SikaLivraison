@@ -48,7 +48,7 @@ export default function HistoriquePage() {
           <button
             onClick={() => setFilter("ALL")}
             className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-              filter === "ALL" ? "bg-[#FA7410] text-[#1C1814]" : "hover:text-[#1C1814]"
+              filter === "ALL" ? "bg-[#E52E2D] text-white shadow-sm" : "hover:text-[#1C1814]"
             }`}
           >
             Toutes
@@ -56,7 +56,7 @@ export default function HistoriquePage() {
           <button
             onClick={() => setFilter("ACTIVE")}
             className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-              filter === "ACTIVE" ? "bg-[#FA7410] text-[#1C1814]" : "hover:text-[#1C1814]"
+              filter === "ACTIVE" ? "bg-[#E52E2D] text-white shadow-sm" : "hover:text-[#1C1814]"
             }`}
           >
             En cours
@@ -64,7 +64,7 @@ export default function HistoriquePage() {
           <button
             onClick={() => setFilter("DONE")}
             className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-              filter === "DONE" ? "bg-[#FA7410] text-[#1C1814]" : "hover:text-[#1C1814]"
+              filter === "DONE" ? "bg-[#E52E2D] text-white shadow-sm" : "hover:text-[#1C1814]"
             }`}
           >
             Livrées

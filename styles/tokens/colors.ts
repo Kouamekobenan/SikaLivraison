@@ -26,5 +26,5 @@ export const semantic = {
   accent: colors.primary[500],
   accentPressed: colors.primary[600],
   accentSoft: colors.primary[50],
-  onAccent: colors.neutral[900], // contraste sûr sur l'orange ; blanc seulement en gras 18px+
+  onAccent: colors.neutral[0], // texte blanc pour contraste optimal sur fond rouge/accent
 } as const

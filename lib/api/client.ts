@@ -1,7 +1,22 @@
 import { Order } from "../../types/order";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
+function resolveApiBaseUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL || "";
+  const isLocalConfigured =
+    !configured ||
+    configured.includes("localhost") ||
+    configured.includes("127.0.0.1");
+
+  // Côté navigateur en développement ou partage de port mobile :
+  // passer par "/api/v1" (proxy Next.js sur le même port 3000) évite l'échec "localhost:3001" sur téléphone.
+  if (typeof window !== "undefined" && isLocalConfigured) {
+    return "/api/v1";
+  }
+
+  return configured || "http://127.0.0.1:3001/api/v1";
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 const ACCESS_TOKEN_KEY = "findliv_access_token";
 const REFRESH_TOKEN_KEY = "findliv_refresh_token";
@@ -377,6 +392,7 @@ export const ridersApi = {
 
 export const adminApi = {
   getStats: () => apiRequest<any>("/admin/stats"),
+  listUsers: () => apiRequest<any>("/admin/users"),
   listOtpCodes: (activeOnly = false) =>
     apiRequest<any[]>(`/admin/otp-codes${activeOnly ? "?activeOnly=true" : ""}`),
   listOrders: (status?: string) =>

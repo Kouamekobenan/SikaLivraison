@@ -1,76 +1,106 @@
+"use client";
+
 import * as React from "react";
 import Link from "next/link";
-import { Bike, Compass, DollarSign, History, User } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Bike, Compass, Wallet, History, User, ArrowLeft } from "lucide-react";
+import { cn } from "../../lib/utils/cn";
+
+const NAV_ITEMS = [
+  { href: "/livreur", label: "Accueil", icon: Bike, exact: true },
+  { href: "/livreur/missions", label: "Missions", icon: Compass },
+  { href: "/livreur/gains", label: "Gains", icon: Wallet },
+  { href: "/livreur/historique", label: "Historique", icon: History },
+  { href: "/livreur/profil", label: "Profil", icon: User },
+];
 
 export default function LivreurLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+
+  const isActive = (href: string, exact?: boolean) =>
+    exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBF5E8] text-[#1C1814]">
-      {/* Top Rider Header */}
-      <header className="sticky top-0 z-40 w-full border-b border-[#E8DEC9] bg-[#FFFFFF]/95 backdrop-blur-md">
-        <div className="container max-w-4xl mx-auto flex h-16 items-center justify-between px-4">
-          <Link href="/livreur" className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-[#FA7410] flex items-center justify-center text-[#1C1814] font-black">
-              FL
+    <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#121115]">
+      {/* Top Header */}
+      <header className="sticky top-0 z-40 w-full border-b border-[#E8DEC9] bg-white/95 backdrop-blur-md">
+        <div className="container max-w-4xl mx-auto flex h-14 sm:h-16 items-center justify-between px-4">
+          <Link href="/livreur" className="flex items-center gap-2.5 shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#E52E2D] text-white flex items-center justify-center">
+              <Bike className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
             </div>
             <div className="flex flex-col">
-              <span className="font-extrabold text-base leading-tight">
-                Espace Livreur
+              <span className="font-black text-sm sm:text-base leading-none tracking-tight">
+                SIKA <span className="text-[#E52E2D]">LIVREUR</span>
               </span>
-              <span className="text-[10px] font-semibold text-[#DE5E06]">
-                FindLiv Abidjan
+              <span className="text-[10px] font-semibold text-[#7A7468] mt-0.5">
+                Daloa & environs
               </span>
             </div>
           </Link>
 
-          <nav className="hidden sm:flex items-center gap-5 text-xs font-bold text-[#5C5343]">
-            <Link href="/livreur" className="hover:text-[#DE5E06]">
-              Tableau de bord
-            </Link>
-            <Link href="/livreur/missions" className="hover:text-[#DE5E06]">
-              Missions
-            </Link>
-            <Link href="/livreur/gains" className="hover:text-[#DE5E06]">
-              Mes gains
-            </Link>
-            <Link href="/" className="hover:text-[#1C1814] text-[#7D725E]">
-              Vue Client
-            </Link>
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-1.5 text-xs font-bold">
+            {NAV_ITEMS.map((item) => {
+              const active = isActive(item.href, item.exact);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "px-3 py-2 rounded-xl transition-colors",
+                    active
+                      ? "bg-[#E52E2D]/10 text-[#E52E2D]"
+                      : "text-[#4A463D] hover:text-[#121115] hover:bg-[#FAF7F2]"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#2E8B57] animate-pulse" />
-            <span className="text-xs font-bold text-[#2E8B57]">En ligne</span>
-          </div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-[#E8DEC9] bg-[#FAF7F2] text-xs font-bold text-[#4A463D] hover:text-[#121115] transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Site client</span>
+          </Link>
         </div>
       </header>
 
-      {/* Main content */}
-      <main className="flex-1 pb-20 sm:pb-8">{children}</main>
+      {/* Main Content */}
+      <main className="flex-1 pb-24 md:pb-10">{children}</main>
 
-      {/* Mobile Rider Bottom Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 sm:hidden bg-white/95 backdrop-blur-md border-t border-[#E8DEC9] h-16 flex items-center justify-around px-2 pb-safe">
-        <Link href="/livreur" className="flex flex-col items-center gap-1 text-[11px] font-bold text-[#DE5E06]">
-          <Compass className="w-5 h-5" />
-          <span>Missions</span>
-        </Link>
-        <Link href="/livreur/gains" className="flex flex-col items-center gap-1 text-[11px] font-bold text-[#7D725E]">
-          <DollarSign className="w-5 h-5" />
-          <span>Gains</span>
-        </Link>
-        <Link href="/livreur/historique" className="flex flex-col items-center gap-1 text-[11px] font-bold text-[#7D725E]">
-          <History className="w-5 h-5" />
-          <span>Historique</span>
-        </Link>
-        <Link href="/livreur/profil" className="flex flex-col items-center gap-1 text-[11px] font-bold text-[#7D725E]">
-          <User className="w-5 h-5" />
-          <span>Profil</span>
-        </Link>
-      </div>
+      {/* Mobile Bottom Navigation */}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white/95 backdrop-blur-md border-t border-[#E8DEC9]">
+        <div className="max-w-md mx-auto h-15 flex items-center justify-around px-1">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.href, item.exact);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex flex-col items-center justify-center flex-1 py-1.5 gap-1 transition-colors",
+                  active ? "text-[#E52E2D]" : "text-[#7A7468] hover:text-[#121115]"
+                )}
+              >
+                <Icon className={cn("w-5 h-5", active ? "stroke-[2.4]" : "stroke-[1.9]")} />
+                <span className={cn("text-[10px]", active ? "font-bold" : "font-medium")}>
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
-

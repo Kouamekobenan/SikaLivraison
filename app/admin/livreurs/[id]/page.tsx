@@ -3,43 +3,177 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { MOCK_RIDERS } from "../../../../data/mock-riders";
+import { toast } from "sonner";
+import { Badge } from "../../../../components/ui/badge";
 import { Button } from "../../../../components/ui/button";
-import { ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
+import { adminApi } from "../../../../lib/api/client";
+import { formatXOF } from "../../../../lib/utils/format-xof";
+import { ArrowLeft, CheckCircle2, Ban, PauseCircle } from "lucide-react";
 
 export default function AdminRiderDetailPage() {
   const params = useParams();
-  const rider = MOCK_RIDERS[0];
+  const riderId = params?.id as string;
+
+  const [rider, setRider] = React.useState<any | null>(null);
+  const [loading, setLoading] = React.useState(true);
+  const [updating, setUpdating] = React.useState(false);
+
+  const loadRider = React.useCallback(async () => {
+    if (!riderId) return;
+    setLoading(true);
+    try {
+      const list = await adminApi.listRiders();
+      const found =
+        (list || []).find((r: any) => r.id === riderId || r.userId === riderId) || null;
+      setRider(found);
+    } catch {
+      setRider(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [riderId]);
+
+  React.useEffect(() => {
+    loadRider();
+  }, [loadRider]);
+
+  const handleUpdateStatus = async (
+    status: "VERIFIED" | "SUSPENDED" | "REJECTED"
+  ) => {
+    if (!rider) return;
+    let rejectionReason: string | undefined;
+    if (status === "REJECTED") {
+      const input = window.prompt("Motif du rejet / désactivation :", "Dossier incomplet");
+      if (input === null) return;
+      rejectionReason = input;
+    }
+
+    setUpdating(true);
+    try {
+      await adminApi.verifyRider(rider.id, { status, rejectionReason });
+      toast.success(`Statut mis à jour : ${status}`);
+      await loadRider();
+    } catch (err: any) {
+      toast.error(err?.message || "Erreur lors de la mise à jour du livreur.");
+    } finally {
+      setUpdating(false);
+    }
+  };
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <Link href="/admin/livreurs" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5C5343]">
+      <Link
+        href="/admin/livreurs"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5C5343] hover:text-[#1C1814]"
+      >
         <ArrowLeft className="w-4 h-4" />
         <span>Retour aux livreurs</span>
       </Link>
 
-      <div className="bg-white rounded-3xl p-6 border border-[#E8DEC9] shadow-sm space-y-4">
-        <div className="flex items-center justify-between pb-4 border-b border-[#E8DEC9]">
-          <div>
-            <h1 className="text-2xl font-black text-[#1C1814]">{rider.name}</h1>
-            <p className="text-xs text-[#5C5343]">{rider.phone} • Note ⭐ {rider.rating}</p>
+      {loading ? (
+        <div className="bg-white rounded-3xl p-8 border border-[#E8DEC9] text-center text-xs text-[#5C5343]">
+          Chargement du profil livreur...
+        </div>
+      ) : !rider ? (
+        <div className="bg-white rounded-3xl p-8 border border-[#E8DEC9] text-center space-y-3">
+          <p className="text-sm font-bold text-[#1C1814]">Livreur introuvable</p>
+          <Link href="/admin/livreurs">
+            <Button size="sm">Retour à la flotte</Button>
+          </Link>
+        </div>
+      ) : (
+        <div className="bg-white rounded-3xl p-6 border border-[#E8DEC9] shadow-sm space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E8DEC9]">
+            <div>
+              <h1 className="text-2xl font-black text-[#1C1814]">
+                {rider.user?.name || "Livreur Sika"}
+              </h1>
+              <p className="text-xs text-[#5C5343] mt-0.5">
+                {rider.user?.phone} • Note ⭐ {rider.rating ?? 5.0}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge
+                variant={
+                  rider.verificationStatus === "VERIFIED"
+                    ? "success"
+                    : rider.verificationStatus === "REJECTED"
+                    ? "danger"
+                    : "warning"
+                }
+              >
+                {rider.verificationStatus}
+              </Badge>
+              <Badge variant={rider.isOnline ? "success" : "neutral"}>
+                {rider.isOnline ? "En ligne" : "Hors ligne"}
+              </Badge>
+            </div>
           </div>
-          <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#E4F4EA] text-[#2E8B57]">
-            Dossier validé
-          </span>
-        </div>
 
-        <div className="space-y-2 text-xs">
-          <p><strong>Engin :</strong> {rider.vehicleType} ({rider.plateNumber})</p>
-          <p><strong>Total livraisons :</strong> {rider.completedDeliveries} missions achevées</p>
-        </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div className="p-4 rounded-xl bg-[#FBF5E8] space-y-1.5">
+              <p>
+                <strong>Engin :</strong> {rider.vehicleType}{" "}
+                {rider.vehicleModel ? `— ${rider.vehicleModel}` : ""}
+              </p>
+              <p>
+                <strong>Immatriculation :</strong> {rider.plateNumber || "Non renseignée"}
+              </p>
+              <p>
+                <strong>Zone principale :</strong> {rider.primaryZone || "Daloa"}
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-[#FBF5E8] space-y-1.5">
+              <p>
+                <strong>Courses achevées :</strong> {rider.completedDeliveries || 0}
+              </p>
+              <p>
+                <strong>Portefeuille gains :</strong>{" "}
+                {formatXOF(rider.walletBalanceXOF || 0)}
+              </p>
+              <p>
+                <strong>Cash détenu à reverser :</strong>{" "}
+                {formatXOF(rider.cashOnHandXOF || 0)}
+              </p>
+            </div>
+          </div>
 
-        <div className="pt-4 flex gap-3">
-          <Button size="sm" variant="outline">Suspendre temporairement</Button>
-          <Button size="sm" variant="danger">Désactiver le compte</Button>
+          <div className="pt-2 flex flex-wrap gap-3">
+            {rider.verificationStatus !== "VERIFIED" && (
+              <Button
+                size="sm"
+                onClick={() => handleUpdateStatus("VERIFIED")}
+                disabled={updating}
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Valider le dossier KYC</span>
+              </Button>
+            )}
+            {rider.verificationStatus !== "SUSPENDED" && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handleUpdateStatus("SUSPENDED")}
+                disabled={updating}
+              >
+                <PauseCircle className="w-4 h-4" />
+                <span>Suspendre temporairement</span>
+              </Button>
+            )}
+            {rider.verificationStatus !== "REJECTED" && (
+              <Button
+                size="sm"
+                variant="danger"
+                onClick={() => handleUpdateStatus("REJECTED")}
+                disabled={updating}
+              >
+                <Ban className="w-4 h-4" />
+                <span>Rejeter / Désactiver</span>
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
-

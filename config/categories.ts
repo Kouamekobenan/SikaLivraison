@@ -4,6 +4,7 @@ export interface Category {
   slug: string;
   description: string;
   icon: string;
+  image: string;
   badge?: string;
   basePrice: number;
   highlight?: string;
@@ -16,6 +17,7 @@ export const CATEGORIES: Category[] = [
     name: "Livraison de colis licite",
     description: "Vêtements, marchandises, paquets déclarés et vérifiés en toute sécurité",
     icon: "PackageCheck",
+    image: "/images/course.jpg",
     badge: "100% Licite",
     basePrice: 1000,
     highlight: "Emballage & vérification conforme",
@@ -26,6 +28,7 @@ export const CATEGORIES: Category[] = [
     name: "Livraison de nourriture",
     description: "Plats chauds, maquis, restaurants de Daloa, jus frais et goûters",
     icon: "UtensilsCrossed",
+    image: "/images/eating.jpg",
     badge: "Chaud & Rapide",
     basePrice: 1000,
     highlight: "Sac isotherme adapté",
@@ -36,6 +39,7 @@ export const CATEGORIES: Category[] = [
     name: "Courses à la pharmacie",
     description: "Médicaments d'urgence, ordonnances médicales et produits de santé",
     icon: "HeartPulse",
+    image: "/images/phamarcie.jpg",
     badge: "Prioritaire",
     basePrice: 1000,
     highlight: "Urgence médicale prioritaire",
@@ -46,6 +50,7 @@ export const CATEGORIES: Category[] = [
     name: "Courses au supermarché",
     description: "Achats au grand marché de Daloa, supermarchés, provisions et épicerie",
     icon: "ShoppingCart",
+    image: "/images/shopping.jpg",
     badge: "Sur mesure",
     basePrice: 1200,
     highlight: "Ticket de caisse fourni",
@@ -56,6 +61,7 @@ export const CATEGORIES: Category[] = [
     name: "Retraits de colis dans les gares",
     description: "Récupération express de colis dans les gares routières (UTB, SBTA, CTE, etc.)",
     icon: "Bus",
+    image: "/images/car.jpg",
     badge: "Spécial Gares",
     basePrice: 1500,
     highlight: "Gestion bordereau & code de retrait",
@@ -66,6 +72,7 @@ export const CATEGORIES: Category[] = [
     name: "Courses pour les papiers administratifs",
     description: "Dépôt et retrait de dossiers, mairie, sous-préfecture, banques et légalisations",
     icon: "FileCheck",
+    image: "/images/papier.jpg",
     badge: "Confidentiel",
     basePrice: 1500,
     highlight: "Discrétion & remise en main propre",

@@ -1,14 +1,13 @@
 export const siteConfig = {
   name: "Sika Livraison",
   shortName: "Sika",
-  tagline: "Rapide à Moto",
-  slogan: "Chez nous, l'efficacité, la rapidité et la confiance font la différence",
+  tagline: "Livraison express à Daloa",
   description:
-    "Service professionnel de livraison multiservices express à moto dans toute la ville de Daloa et environs : colis licite, nourriture, pharmacie, supermarché, retraits en gares et formalités administratives.",
+    "Service de livraison express à moto à Daloa et environs : colis, repas, pharmacie, courses et retraits en gare routière.",
   city: "Daloa",
-  coverage: "Dans toute la ville de Daloa et environs",
-  statusMessage: "Bonjour à tous ! On monte sur terrain 😎🙏",
+  coverage: "Daloa et environs",
   url: process.env.NEXT_PUBLIC_APP_URL || "https://sika-livraison.ci",
+  findiUrl: "https://findi-frontend-production.up.railway.app",
   phone: "+225 07 48 77 82 81",
   displayPhone: "07 48 77 82 81",
   whatsappUrl:

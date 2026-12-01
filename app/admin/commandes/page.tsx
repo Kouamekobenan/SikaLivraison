@@ -34,8 +34,8 @@ export default function AdminOrdersPage() {
             {orders.map((o) => (
               <Link
                 key={o.id}
-                href={`/suivi/${o.trackingNumber}`}
-                className="block p-4 rounded-2xl bg-[#FBF5E8] hover:border-[#FA7410] border border-[#E8DEC9] transition-all"
+                href={`/admin/commandes/${o.id}`}
+                className="block p-4 rounded-2xl bg-[#FBF5E8] hover:border-[#E52E2D] border border-[#E8DEC9] transition-all"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">

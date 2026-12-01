@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
@@ -60,9 +61,12 @@ export default function AdminRidersPage() {
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-extrabold text-sm text-[#1C1814]">
+                    <Link
+                      href={`/admin/livreurs/${r.id}`}
+                      className="font-extrabold text-sm text-[#1C1814] hover:text-[#E52E2D] hover:underline"
+                    >
                       {r.user?.name}
-                    </span>
+                    </Link>
                     <Badge
                       variant={
                         r.verificationStatus === "VERIFIED" ? "success" : "warning"

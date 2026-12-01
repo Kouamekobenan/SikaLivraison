@@ -2,33 +2,73 @@
 
 import * as React from "react";
 import { Badge } from "../../../components/ui/badge";
+import { adminApi } from "../../../lib/api/client";
 
 export default function AdminUtilisateursPage() {
-  const users = [
-    { id: 1, name: "Kouamé Jean", phone: "+225 07 48 92 10 11", role: "CLIENT", orders: 14 },
-    { id: 2, name: "Fatou Traoré", phone: "+225 01 23 45 67 89", role: "CLIENT", orders: 6 },
-    { id: 3, name: "Ibrahim Koné", phone: "+225 07 01 02 03 04", role: "RIDER", orders: 342 },
-  ];
+  const [users, setUsers] = React.useState<any[]>([]);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    adminApi
+      .listUsers()
+      .then((res) => {
+        const list = Array.isArray(res) ? res : res?.items || [];
+        setUsers(list);
+      })
+      .catch(() => setUsers([]))
+      .finally(() => setLoading(false));
+  }, []);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <h1 className="text-2xl font-black text-[#1C1814]">
-        Utilisateurs inscrits
-      </h1>
-      <div className="bg-white rounded-3xl p-6 border border-[#E8DEC9] space-y-3">
-        {users.map((u) => (
-          <div key={u.id} className="flex items-center justify-between p-3.5 rounded-2xl bg-[#FBF5E8] text-xs">
-            <div>
-              <span className="font-extrabold text-sm block text-[#1C1814]">{u.name}</span>
-              <span className="text-[#5C5343]">{u.phone} • {u.orders} courses</span>
-            </div>
-            <Badge variant={u.role === "RIDER" ? "warning" : "info"}>
-              {u.role}
-            </Badge>
-          </div>
-        ))}
+      <div>
+        <h1 className="text-2xl font-black text-[#1C1814]">
+          Utilisateurs inscrits ({users.length})
+        </h1>
+        <p className="text-xs text-[#5C5343] mt-0.5">
+          Clients, livreurs et administrateurs enregistrés dans la base PostgreSQL.
+        </p>
+      </div>
+
+      <div className="bg-white rounded-3xl p-6 border border-[#E8DEC9] shadow-sm space-y-3">
+        {loading ? (
+          <p className="text-xs text-[#5C5343]">Chargement des utilisateurs...</p>
+        ) : users.length === 0 ? (
+          <p className="text-xs text-[#5C5343]">Aucun utilisateur trouvé.</p>
+        ) : (
+          users.map((u) => {
+            const ordersCount =
+              u.ordersCount ?? u._count?.orders ?? u._count?.customerOrders ?? 0;
+            return (
+              <div
+                key={u.id}
+                className="flex items-center justify-between p-3.5 rounded-2xl bg-[#FBF5E8] border border-[#E8DEC9] text-xs"
+              >
+                <div>
+                  <span className="font-extrabold text-sm block text-[#1C1814]">
+                    {u.name || "Utilisateur Sika"}
+                  </span>
+                  <span className="text-[#5C5343]">
+                    {u.phone || u.email}
+                    {ordersCount > 0 ? ` • ${ordersCount} course(s)` : ""}
+                  </span>
+                </div>
+                <Badge
+                  variant={
+                    u.role === "ADMIN"
+                      ? "danger"
+                      : u.role === "RIDER"
+                      ? "warning"
+                      : "info"
+                  }
+                >
+                  {u.role}
+                </Badge>
+              </div>
+            );
+          })
+        )}
       </div>
     </div>
   );
 }
-
