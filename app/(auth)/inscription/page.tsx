@@ -37,7 +37,7 @@ function InscriptionContent() {
       });
       if (res.devOtpCode && typeof window !== "undefined") {
         sessionStorage.setItem("findliv_dev_otp", res.devOtpCode);
-        toast.info(`Code SMS de test : ${res.devOtpCode}`);
+        toast.success(`Votre code de connexion : ${res.devOtpCode}`);
       } else {
         toast.success("Code SMS envoyé !");
       }

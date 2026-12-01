@@ -127,8 +127,16 @@ function VerificationContent() {
         </p>
 
         {devHint && (
-          <div className="mb-5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
-            Mode Dev — Code pré-rempli : <span className="font-black">{devHint}</span>
+          <div className="mb-5 p-4 rounded-2xl bg-[#FFF4EA] border-2 border-[#FA7410] text-[#1C1814] space-y-1">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#DE5E06] block">
+              Votre code de connexion immédiat
+            </span>
+            <span className="text-3xl font-black tracking-[0.3em] text-[#1C1814] block">
+              {devHint}
+            </span>
+            <span className="text-[11px] text-[#5C5343] block">
+              Affiché directement pour vos tests (sans attente SMS / Admin)
+            </span>
           </div>
         )}
 
