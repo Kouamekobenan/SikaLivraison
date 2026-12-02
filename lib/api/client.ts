@@ -86,6 +86,23 @@ export function getRememberedDeliveryCode(trackingNumber: string): string | unde
 
 let refreshPromise: Promise<string | null> | null = null;
 
+async function fetchWithTimeout(
+  url: string,
+  options: RequestInit = {},
+  timeoutMs = 10000
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      ...options,
+      signal: options.signal ?? controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function tryRefreshAccessToken(): Promise<string | null> {
   const refreshToken = getStoredRefreshToken();
   if (!refreshToken) return null;
@@ -93,7 +110,7 @@ async function tryRefreshAccessToken(): Promise<string | null> {
   if (!refreshPromise) {
     refreshPromise = (async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        const res = await fetchWithTimeout(`${API_BASE_URL}/auth/refresh`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ refreshToken }),
@@ -135,7 +152,7 @@ export async function apiRequest<T = any>(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  let response = await fetch(`${API_BASE_URL}${path}`, {
+  let response = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
     ...options,
     headers,
   });
@@ -144,7 +161,7 @@ export async function apiRequest<T = any>(
     const newAccessToken = await tryRefreshAccessToken();
     if (newAccessToken) {
       headers.set("Authorization", `Bearer ${newAccessToken}`);
-      response = await fetch(`${API_BASE_URL}${path}`, {
+      response = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
         ...options,
         headers,
       });
@@ -392,19 +409,54 @@ export const ridersApi = {
 
 export const adminApi = {
   getStats: () => apiRequest<any>("/admin/stats"),
-  listUsers: () => apiRequest<any>("/admin/users"),
+  listUsers: (role?: string) =>
+    apiRequest<any>(`/admin/users${role ? `?role=${encodeURIComponent(role)}` : ""}`),
+  toggleUserActive: (userId: string, isActive: boolean) =>
+    apiRequest<any>(`/admin/users/${encodeURIComponent(userId)}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ isActive }),
+    }),
   listOtpCodes: (activeOnly = false) =>
     apiRequest<any[]>(`/admin/otp-codes${activeOnly ? "?activeOnly=true" : ""}`),
   listOrders: (status?: string) =>
     apiRequest<{ meta: any; items: Order[] }>(
       `/admin/orders${status ? `?status=${encodeURIComponent(status)}` : ""}`
     ),
+  assignRider: (orderId: string, riderId: string) =>
+    apiRequest<Order>(`/admin/orders/${encodeURIComponent(orderId)}/assign-rider`, {
+      method: "PATCH",
+      body: JSON.stringify({ riderId }),
+    }),
   listRiders: () => apiRequest<any[]>("/admin/riders"),
   verifyRider: (
     riderId: string,
     payload: { status: "VERIFIED" | "REJECTED" | "SUSPENDED"; rejectionReason?: string }
   ) =>
     apiRequest<any>(`/admin/riders/${encodeURIComponent(riderId)}/verify`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  reviewDocument: (
+    docId: string,
+    payload: { status: "APPROVED" | "REJECTED"; rejectionReason?: string }
+  ) =>
+    apiRequest<any>(`/admin/riders/documents/${encodeURIComponent(docId)}/review`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  listPayouts: (status?: string) =>
+    apiRequest<any[]>(
+      `/admin/payouts${status ? `?status=${encodeURIComponent(status)}` : ""}`
+    ),
+  processPayout: (
+    payoutId: string,
+    payload: {
+      status: "COMPLETED" | "REJECTED";
+      externalRef?: string;
+      rejectionReason?: string;
+    }
+  ) =>
+    apiRequest<any>(`/admin/payouts/${encodeURIComponent(payoutId)}/process`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
@@ -421,6 +473,21 @@ export const adminApi = {
   updatePricingRules: (payload: Record<string, number>) =>
     apiRequest<any>("/admin/pricing-rules", {
       method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  listCategories: () => apiRequest<any[]>("/admin/categories"),
+  upsertCategory: (payload: {
+    slug: string;
+    name: string;
+    description: string;
+    basePrice: number;
+    icon?: string;
+    badge?: string;
+    highlight?: string;
+    isActive?: boolean;
+  }) =>
+    apiRequest<any>("/admin/categories", {
+      method: "POST",
       body: JSON.stringify(payload),
     }),
 };

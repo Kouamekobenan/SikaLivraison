@@ -8,6 +8,8 @@ export interface Category {
   badge?: string;
   basePrice: number;
   highlight?: string;
+  isActive?: boolean;
+  sortOrder?: number;
 }
 
 export const CATEGORIES: Category[] = [
@@ -78,3 +80,28 @@ export const CATEGORIES: Category[] = [
     highlight: "Discrétion & remise en main propre",
   },
 ];
+
+export function mergeCategoriesWithLocalAssets(apiCategories: any[]): Category[] {
+  if (!Array.isArray(apiCategories) || apiCategories.length === 0) {
+    return CATEGORIES;
+  }
+
+  return apiCategories
+    .map((c: any) => {
+      const localMatch = CATEGORIES.find((lc) => lc.slug === c.slug);
+      return {
+        id: c.id || c.slug,
+        slug: c.slug,
+        name: c.name || localMatch?.name || c.slug,
+        description: c.description || localMatch?.description || "",
+        icon: c.icon || localMatch?.icon || "PackageCheck",
+        image: localMatch?.image || "/images/course.jpg",
+        badge: c.badge ?? localMatch?.badge,
+        highlight: c.highlight ?? localMatch?.highlight,
+        basePrice: Number(c.basePrice ?? localMatch?.basePrice ?? 1000),
+        isActive: c.isActive !== false,
+        sortOrder: c.sortOrder,
+      };
+    })
+    .filter((c) => c.isActive !== false);
+}

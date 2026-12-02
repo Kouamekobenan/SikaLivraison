@@ -72,17 +72,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   React.useEffect(() => {
+    const token = getStoredAccessToken();
+    if (!token) {
+      clearStoredSession();
+      setUser(null);
+      setIsLoading(false);
+      return;
+    }
+
     if (typeof window !== "undefined") {
       const cached = localStorage.getItem(USER_STORAGE_KEY);
       if (cached) {
         try {
           setUser(JSON.parse(cached));
+          // Affiche immédiatement le profil en cache pendant la vérification serveur
+          setIsLoading(false);
         } catch {
           // ignore
         }
       }
     }
-    refreshProfile();
+
+    const safetyTimer = setTimeout(() => {
+      setIsLoading(false);
+    }, 6000);
+
+    refreshProfile().finally(() => clearTimeout(safetyTimer));
+    return () => clearTimeout(safetyTimer);
   }, [refreshProfile]);
 
   const setSession = React.useCallback(

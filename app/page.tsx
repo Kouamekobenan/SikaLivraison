@@ -5,8 +5,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { PageShell } from "../components/layout/page-shell";
-import { CATEGORIES } from "../config/categories";
+import {
+  CATEGORIES,
+  Category,
+  mergeCategoriesWithLocalAssets,
+} from "../config/categories";
 import { siteConfig } from "../config/site";
+import { catalogApi } from "../lib/api/client";
 import {
   ArrowRight,
   Search,
@@ -16,6 +21,25 @@ import {
 export default function HomePage() {
   const router = useRouter();
   const [trackingInput, setTrackingInput] = React.useState("");
+  const [categories, setCategories] = React.useState<Category[]>(CATEGORIES);
+
+  React.useEffect(() => {
+    catalogApi
+      .listCategories()
+      .then((res) => {
+        setCategories(mergeCategoriesWithLocalAssets(res));
+      })
+      .catch(() => {});
+  }, []);
+
+  const garesCategory =
+    categories.find((c) => c.slug === "gares") ||
+    CATEGORIES.find((c) => c.slug === "gares");
+  const garesPrice = garesCategory?.basePrice ?? 1500;
+  const minPrice =
+    categories.length > 0
+      ? Math.min(...categories.map((c) => c.basePrice))
+      : 1000;
 
   const handleTrackSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,7 +81,8 @@ export default function HomePage() {
                 </h1>
 
                 <p className="text-sm sm:text-base text-[#4A463D] max-w-md leading-snug">
-                  Colis, repas, pharmacie et retraits en gare routière. Course dès 1 000 FCFA.
+                  Colis, repas, pharmacie et retraits en gare routière. Course dès{" "}
+                  {minPrice.toLocaleString()} FCFA.
                 </p>
 
                 <div className="flex flex-row gap-2.5 w-full sm:w-auto pt-1">
@@ -122,7 +147,7 @@ export default function HomePage() {
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4">
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <Link
                   key={cat.id}
                   href={`/commander?category=${cat.slug}`}
@@ -172,7 +197,7 @@ export default function HomePage() {
 
               <Link href="/commander?category=gares" className="w-full sm:w-auto shrink-0">
                 <button className="liquid-red-button w-full sm:w-auto h-11 px-5 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
-                  <span>Demander un retrait (1 500 F)</span>
+                  <span>Demander un retrait ({garesPrice.toLocaleString()} F)</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </Link>

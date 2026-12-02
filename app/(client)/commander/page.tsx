@@ -4,7 +4,11 @@ import * as React from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { CATEGORIES, Category } from "../../../config/categories";
+import {
+  CATEGORIES,
+  Category,
+  mergeCategoriesWithLocalAssets,
+} from "../../../config/categories";
 import { ZONES_DALOA, Commune } from "../../../config/communes-abidjan";
 import { useAuth } from "../../../context/auth-context";
 import {
@@ -20,6 +24,7 @@ import {
   Smartphone,
   Clock,
   ArrowRight,
+  LocateFixed,
 } from "lucide-react";
 
 const BUS_COMPANIES = ["Gare UTB", "Gare SBTA", "Gare CTE", "Gare CKS", "Autre"];
@@ -52,8 +57,17 @@ function CommanderContent() {
     initialCategory === "gares" ? "gares" : "centre-marche"
   );
   const [pickupLandmark, setPickupLandmark] = React.useState("");
+  const [pickupCoords, setPickupCoords] = React.useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
   const [dropoffZone, setDropoffZone] = React.useState("tazibouo");
   const [dropoffLandmark, setDropoffLandmark] = React.useState("");
+  const [dropoffCoords, setDropoffCoords] = React.useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
+  const [locatingTarget, setLocatingTarget] = React.useState<"A" | "B" | null>(null);
 
   // Contact & détails essentiels
   const [customerPhone, setCustomerPhone] = React.useState("");
@@ -75,31 +89,36 @@ function CommanderContent() {
   } | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  // Synchronise si l'URL change (?category=...)
+  const categoryParam = searchParams.get("category");
+
+  // Synchronise uniquement lorsque le paramètre URL ?category= change
   React.useEffect(() => {
-    const paramCat = searchParams.get("category");
-    if (paramCat) {
-      setSelectedCategory(paramCat);
-      if (paramCat === "gares") setPickupZone("gares");
+    if (categoryParam) {
+      setSelectedCategory(categoryParam);
+      if (categoryParam === "gares") {
+        setPickupZone("gares");
+      }
     }
-  }, [searchParams]);
+  }, [categoryParam]);
+
+  const handleSelectCategory = (slug: string) => {
+    setSelectedCategory(slug);
+    if (slug === "gares") {
+      setPickupZone("gares");
+    } else if (pickupZone === "gares") {
+      setPickupZone("centre-marche");
+    }
+    router.replace(`/commander?category=${encodeURIComponent(slug)}`, {
+      scroll: false,
+    });
+  };
 
   // Charge le catalogue et les zones depuis l'API
   React.useEffect(() => {
     catalogApi
       .listCategories()
       .then((cats) => {
-        if (Array.isArray(cats) && cats.length > 0) {
-          setCategories(
-            cats.map((c: any) => {
-              const localMatch = CATEGORIES.find((lc) => lc.slug === c.slug);
-              return {
-                ...c,
-                image: localMatch?.image || "/images/course.jpg",
-              };
-            })
-          );
-        }
+        setCategories(mergeCategoriesWithLocalAssets(cats));
       })
       .catch(() => {});
 
@@ -140,6 +159,8 @@ function CommanderContent() {
         categorySlug: selectedCategory,
         pickupZone,
         dropoffZone,
+        ...(pickupCoords ? { pickupLat: pickupCoords.lat, pickupLng: pickupCoords.lng } : {}),
+        ...(dropoffCoords ? { dropoffLat: dropoffCoords.lat, dropoffLng: dropoffCoords.lng } : {}),
         isUrgent,
         isFragile,
       })
@@ -156,7 +177,41 @@ function CommanderContent() {
     return () => {
       active = false;
     };
-  }, [selectedCategory, pickupZone, dropoffZone, isUrgent, isFragile]);
+  }, [selectedCategory, pickupZone, dropoffZone, pickupCoords, dropoffCoords, isUrgent, isFragile]);
+
+  const handleUseCurrentGps = (target: "A" | "B") => {
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
+      toast.error("La géolocalisation n'est pas disponible sur cet appareil.");
+      return;
+    }
+    setLocatingTarget(target);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = {
+          lat: Number(pos.coords.latitude.toFixed(6)),
+          lng: Number(pos.coords.longitude.toFixed(6)),
+        };
+        if (target === "A") {
+          setPickupCoords(coords);
+          if (!pickupLandmark.trim()) {
+            setPickupLandmark("Ma position GPS actuelle");
+          }
+        } else {
+          setDropoffCoords(coords);
+          if (!dropoffLandmark.trim()) {
+            setDropoffLandmark("Ma position GPS actuelle");
+          }
+        }
+        toast.success(`Position GPS enregistrée pour le point ${target}.`);
+        setLocatingTarget(null);
+      },
+      () => {
+        toast.error("Impossible d'obtenir votre position GPS. Vérifiez les autorisations.");
+        setLocatingTarget(null);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
 
   const categoryObj =
     categories.find((c) => c.slug === selectedCategory) ||
@@ -215,6 +270,7 @@ function CommanderContent() {
               ? `Guichet ${busCompany}`
               : user?.name || "Contact départ",
           contactPhone: cleanCustomerPhone,
+          ...(pickupCoords ? { lat: pickupCoords.lat, lng: pickupCoords.lng } : {}),
         },
         dropoff: {
           commune: dropoffZoneName,
@@ -222,6 +278,7 @@ function CommanderContent() {
           landmark: dropoffLandmark.trim() || undefined,
           contactName: "Destinataire",
           contactPhone: cleanDropoffPhone,
+          ...(dropoffCoords ? { lat: dropoffCoords.lat, lng: dropoffCoords.lng } : {}),
         },
         packageDetails: {
           title:
@@ -284,16 +341,16 @@ function CommanderContent() {
       </div>
 
       <form onSubmit={handleSubmitOrder} className="space-y-4">
-        {/* 1. Sélecteur horizontal de service */}
-        <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar">
-          {CATEGORIES.map((cat) => {
+        {/* 1. Sélecteur de service (toutes les catégories visibles et cliquables) */}
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
+          {categories.map((cat) => {
             const active = selectedCategory === cat.slug;
             return (
               <button
                 key={cat.slug}
                 type="button"
-                onClick={() => setSelectedCategory(cat.slug)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold shrink-0 cursor-pointer transition-all ${
+                onClick={() => handleSelectCategory(cat.slug)}
+                className={`flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl border text-[11px] sm:text-xs font-bold cursor-pointer transition-all ${
                   active
                     ? "bg-[#E52E2D] text-white border-[#E52E2D] shadow-xs"
                     : "bg-white text-[#121115] border-[#E8DEC9] hover:border-[#E52E2D]/50"
@@ -308,7 +365,7 @@ function CommanderContent() {
                     sizes="24px"
                   />
                 </div>
-                <span>{SHORT_LABELS[cat.slug] || cat.name}</span>
+                <span className="truncate">{SHORT_LABELS[cat.slug] || cat.name}</span>
               </button>
             );
           })}
@@ -318,13 +375,36 @@ function CommanderContent() {
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E8DEC9] space-y-4">
           {/* Départ A */}
           <div className="space-y-2.5">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-[#E52E2D] text-white text-[11px] font-black flex items-center justify-center shrink-0">
-                A
-              </span>
-              <span className="text-xs font-extrabold text-[#121115]">
-                {selectedCategory === "gares" ? "Gare de retrait" : "Lieu de récupération"}
-              </span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-[#E52E2D] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                  A
+                </span>
+                <span className="text-xs font-extrabold text-[#121115]">
+                  {selectedCategory === "gares" ? "Gare de retrait" : "Lieu de récupération"}
+                </span>
+              </div>
+              {selectedCategory !== "gares" && (
+                <button
+                  type="button"
+                  onClick={() => handleUseCurrentGps("A")}
+                  disabled={locatingTarget === "A"}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors ${
+                    pickupCoords
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                      : "bg-[#FAF7F2] border-[#E8DEC9] text-[#4A463D] hover:border-[#E52E2D]"
+                  }`}
+                >
+                  <LocateFixed className="w-3 h-3" />
+                  <span>
+                    {locatingTarget === "A"
+                      ? "GPS..."
+                      : pickupCoords
+                      ? "GPS OK"
+                      : "Ma position"}
+                  </span>
+                </button>
+              )}
             </div>
 
             {selectedCategory === "gares" ? (
@@ -381,13 +461,34 @@ function CommanderContent() {
 
           {/* Destination B */}
           <div className="space-y-2.5">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">
-                B
-              </span>
-              <span className="text-xs font-extrabold text-[#121115]">
-                Lieu de livraison
-              </span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                  B
+                </span>
+                <span className="text-xs font-extrabold text-[#121115]">
+                  Lieu de livraison
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleUseCurrentGps("B")}
+                disabled={locatingTarget === "B"}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors ${
+                  dropoffCoords
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                    : "bg-[#FAF7F2] border-[#E8DEC9] text-[#4A463D] hover:border-[#E52E2D]"
+                }`}
+              >
+                <LocateFixed className="w-3 h-3" />
+                <span>
+                  {locatingTarget === "B"
+                    ? "GPS..."
+                    : dropoffCoords
+                    ? "GPS OK"
+                    : "Ma position"}
+                </span>
+              </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-7">

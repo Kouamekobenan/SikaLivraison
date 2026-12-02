@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
-import { MOCK_ORDERS } from "../../../../data/mock-orders";
 import { ORDER_STATUS_CONFIG, OrderStatus } from "../../../../config/order-status";
 import { Badge } from "../../../../components/ui/badge";
 import { Button } from "../../../../components/ui/button";
@@ -15,31 +15,32 @@ import {
   Phone,
   CheckCircle,
   Clock,
-  Bike,
   Copy,
   ChevronLeft,
   Star,
   XCircle,
 } from "lucide-react";
 
+const LiveTrackingMap = dynamic(
+  () =>
+    import("../../../../components/specials/map-view").then(
+      (mod) => mod.LiveTrackingMap
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-56 sm:h-64 rounded-2xl bg-[#FAF7F2] border border-[#E8DEC9] flex items-center justify-center text-xs text-[#7A7468]">
+        Chargement de la carte de Daloa...
+      </div>
+    ),
+  }
+);
+
 export default function OrderTrackingPage() {
   const params = useParams();
   const trackingParam = (params?.id as string) || "SIKA-8241";
 
-  const { order: liveOrder, riderCoords, isLoading, refresh } = useRealtimeOrder(trackingParam);
-
-  // Fallback sur les données de démo uniquement si c'est une référence mock historique
-  const mockFallback = React.useMemo(
-    () =>
-      MOCK_ORDERS.find(
-        (o) =>
-          o.trackingNumber.toLowerCase() === trackingParam.toLowerCase() ||
-          o.id === trackingParam
-      ) || null,
-    [trackingParam]
-  );
-
-  const order = liveOrder || mockFallback;
+  const { order, riderCoords, isLoading, refresh } = useRealtimeOrder(trackingParam);
 
   const [copied, setCopied] = React.useState(false);
   const [rating, setRating] = React.useState(5);
@@ -56,10 +57,10 @@ export default function OrderTrackingPage() {
   };
 
   const handleCancelOrder = async () => {
-    if (!liveOrder) return;
+    if (!order) return;
     if (!window.confirm("Voulez-vous vraiment annuler cette livraison ?")) return;
     try {
-      await ordersApi.cancel(liveOrder.id, "Annulée depuis l’écran de suivi");
+      await ordersApi.cancel(order.id, "Annulée depuis l’écran de suivi");
       toast.success("Votre commande a été annulée.");
       refresh();
     } catch (err: any) {
@@ -69,10 +70,10 @@ export default function OrderTrackingPage() {
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!liveOrder) return;
+    if (!order) return;
     setSubmittingReview(true);
     try {
-      await ordersApi.review(liveOrder.id, { rating, comment });
+      await ordersApi.review(order.id, { rating, comment });
       setReviewSubmitted(true);
       toast.success("Merci pour votre note !");
       refresh();
@@ -85,7 +86,7 @@ export default function OrderTrackingPage() {
 
   if (isLoading && !order) {
     return (
-      <div className="container max-w-3xl mx-auto px-4 py-16 text-center text-sm font-bold text-[#5C5343]">
+      <div className="container max-w-3xl mx-auto px-4 py-16 text-center text-sm font-bold text-[#7A7468]">
         Chargement du suivi en direct...
       </div>
     );
@@ -93,39 +94,68 @@ export default function OrderTrackingPage() {
 
   if (!order) {
     return (
-      <div className="container max-w-2xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="text-2xl font-black text-[#1C1814]">Commande introuvable</h1>
-        <p className="text-xs text-[#5C5343]">
-          Aucune course trouvée pour la référence <strong>{trackingParam}</strong>.
-        </p>
-        <Link href="/commander">
-          <Button>Commander une livraison</Button>
-        </Link>
+      <div className="container max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+        <div className="bg-white rounded-2xl p-8 border border-[#E8DEC9] space-y-3">
+          <h1 className="text-xl font-black text-[#121115]">Course introuvable</h1>
+          <p className="text-xs text-[#7A7468]">
+            Aucune course trouvée pour la référence <strong>{trackingParam}</strong>.
+          </p>
+          <Link href="/commander" className="inline-block pt-2">
+            <Button size="md">Commander une livraison</Button>
+          </Link>
+        </div>
       </div>
     );
   }
 
-  const statusMeta = ORDER_STATUS_CONFIG[order.status];
+  const statusMeta = ORDER_STATUS_CONFIG[order.status] || ORDER_STATUS_CONFIG.PENDING;
   const steps: { key: OrderStatus; label: string }[] = [
     { key: "PENDING", label: "Recherche" },
     { key: "ASSIGNED", label: "Assigné" },
-    { key: "PICKUP_IN_PROGRESS", label: "En route (A)" },
+    { key: "PICKUP_IN_PROGRESS", label: "En route A" },
     { key: "PICKED_UP", label: "Récupéré" },
-    { key: "DELIVERY_IN_PROGRESS", label: "En livraison (B)" },
+    { key: "DELIVERY_IN_PROGRESS", label: "En cours B" },
     { key: "DELIVERED", label: "Livré" },
   ];
 
-  const currentStepIndex = steps.findIndex((s) => s.key === order.status);
-  const canCancel =
-    Boolean(liveOrder) &&
-    (order.status === "PENDING" || order.status === "ASSIGNED");
+  const currentStepIndex = Math.max(
+    0,
+    steps.findIndex((s) => s.key === order.status)
+  );
+  const canCancel = order.status === "PENDING" || order.status === "ASSIGNED";
+
+  const pickupMapPoint =
+    order.pickup.lat != null && order.pickup.lng != null
+      ? {
+          lat: order.pickup.lat,
+          lng: order.pickup.lng,
+          label: `Départ : ${order.pickup.commune}`,
+        }
+      : null;
+
+  const dropoffMapPoint =
+    order.dropoff.lat != null && order.dropoff.lng != null
+      ? {
+          lat: order.dropoff.lat,
+          lng: order.dropoff.lng,
+          label: `Livraison : ${order.dropoff.commune}`,
+        }
+      : null;
+
+  const riderMapPoint = riderCoords
+    ? {
+        lat: riderCoords.lat,
+        lng: riderCoords.lng,
+        label: order.rider?.name ? `Livreur : ${order.rider.name}` : "Livreur Sika",
+      }
+    : null;
 
   return (
-    <div className="container max-w-3xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
+    <div className="container max-w-3xl mx-auto px-4 pt-5 pb-28 md:py-8 space-y-5">
+      <div className="flex items-center justify-between">
         <Link
           href="/historique"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5C5343] hover:text-[#1C1814]"
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#4A463D] hover:text-[#121115]"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Mes courses</span>
@@ -143,41 +173,40 @@ export default function OrderTrackingPage() {
         </Badge>
       </div>
 
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8DEC9] shadow-sm mb-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E8DEC9]">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-[#E8DEC9] space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E8DEC9]">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#7D725E]">
-              Numéro de suivi temps réel
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A7468]">
+              Suivi en direct
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-[#1C1814]">
-              {order.trackingNumber}
-            </h1>
-            <p className="text-xs text-[#5C5343] mt-0.5">
+            <h1 className="text-2xl font-black text-[#121115]">{order.trackingNumber}</h1>
+            <p className="text-xs text-[#4A463D] mt-0.5">
               {order.packageDetails.title} • {order.pricing.distanceKm} km •{" "}
-              <strong className="text-[#DE5E06]">{formatXOF(order.pricing.priceXOF)}</strong>
+              <strong className="text-[#E52E2D]">{formatXOF(order.pricing.priceXOF)}</strong>
             </p>
           </div>
 
           {order.deliveryCode && order.deliveryCode !== "----" && (
-            <div className="bg-[#FFF4EA] border-2 border-[#FFA865] rounded-2xl p-3.5 flex items-center justify-between gap-4">
+            <div className="bg-[#FEECEB] border border-[#E52E2D]/30 rounded-2xl p-3.5 flex items-center justify-between gap-4">
               <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#DE5E06] block">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#E52E2D] block">
                   Code secret de remise
                 </span>
-                <span className="text-2xl font-black tracking-widest text-[#1C1814]">
+                <span className="text-2xl font-black tracking-widest text-[#121115]">
                   {order.deliveryCode}
                 </span>
-                <span className="text-[10px] text-[#7D725E] block">
-                  À communiquer au livreur à la réception
+                <span className="text-[10px] text-[#7A7468] block">
+                  À remettre au livreur à la réception
                 </span>
               </div>
               <button
+                type="button"
                 onClick={handleCopyCode}
-                className="p-2 rounded-xl bg-white border border-[#FFA865] text-[#DE5E06] hover:bg-[#FFA865]/20 cursor-pointer transition-colors"
+                className="p-2 rounded-xl bg-white border border-[#E52E2D]/30 text-[#E52E2D] hover:bg-[#FEECEB] cursor-pointer transition-colors"
                 title="Copier le code"
               >
                 {copied ? (
-                  <CheckCircle className="w-5 h-5 text-[#2E8B57]" />
+                  <CheckCircle className="w-5 h-5 text-emerald-600" />
                 ) : (
                   <Copy className="w-5 h-5" />
                 )}
@@ -188,14 +217,11 @@ export default function OrderTrackingPage() {
 
         {/* Status Timeline */}
         {order.status !== "CANCELLED" && (
-          <div className="py-6">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#7D725E] block mb-4">
-              Progression en direct (WebSocket actif)
-            </span>
+          <div>
             <div className="relative flex items-center justify-between">
-              <div className="absolute left-2 right-2 top-4 -translate-y-1/2 h-1 bg-[#E8DEC9] -z-0" />
+              <div className="absolute left-2 right-2 top-4 -translate-y-1/2 h-1 bg-[#E8DEC9] z-0" />
               <div
-                className="absolute left-2 top-4 -translate-y-1/2 h-1 bg-[#FA7410] -z-0 transition-all duration-500"
+                className="absolute left-2 top-4 -translate-y-1/2 h-1 bg-[#E52E2D] z-0 transition-all duration-500"
                 style={{
                   width: `${Math.max(
                     0,
@@ -213,10 +239,10 @@ export default function OrderTrackingPage() {
                     <div
                       className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-colors ${
                         isCurrent
-                          ? "bg-[#FA7410] text-[#1C1814] ring-4 ring-[#FFF4EA] shadow"
+                          ? "bg-[#E52E2D] text-white ring-4 ring-[#FEECEB]"
                           : isPast
-                          ? "bg-[#DE5E06] text-white"
-                          : "bg-[#E8DEC9] text-[#7D725E]"
+                          ? "bg-[#C71F1E] text-white"
+                          : "bg-[#E8DEC9] text-[#7A7468]"
                       }`}
                     >
                       {idx + 1}
@@ -224,10 +250,10 @@ export default function OrderTrackingPage() {
                     <span
                       className={`text-[10px] sm:text-xs mt-2 text-center font-semibold max-w-[60px] ${
                         isCurrent
-                          ? "text-[#DE5E06] font-bold"
+                          ? "text-[#E52E2D] font-bold"
                           : isPast
-                          ? "text-[#1C1814]"
-                          : "text-[#7D725E]"
+                          ? "text-[#121115]"
+                          : "text-[#7A7468]"
                       }`}
                     >
                       {st.label}
@@ -237,14 +263,14 @@ export default function OrderTrackingPage() {
               })}
             </div>
 
-            <div className="mt-6 p-3.5 rounded-2xl bg-[#FBF5E8] border border-[#E8DEC9] flex items-center justify-between gap-3">
+            <div className="mt-5 p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8DEC9] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <Clock className="w-5 h-5 text-[#DE5E06] shrink-0" />
+                <Clock className="w-5 h-5 text-[#E52E2D] shrink-0" />
                 <div className="text-xs">
-                  <strong className="text-[#1C1814] block">
-                    Statut actuel : {statusMeta.label}
+                  <strong className="text-[#121115] block">
+                    Statut : {statusMeta.label}
                   </strong>
-                  <span className="text-[#5C5343]">{statusMeta.description}</span>
+                  <span className="text-[#4A463D]">{statusMeta.description}</span>
                 </div>
               </div>
 
@@ -262,47 +288,44 @@ export default function OrderTrackingPage() {
           </div>
         )}
 
-        {/* Live GPS Map Box */}
-        <div className="rounded-2xl overflow-hidden border border-[#E8DEC9] bg-[#E8DEC9]/30 relative h-52 flex flex-col items-center justify-center text-center p-4">
-          <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#1C1814_1px,transparent_1px)] [background-size:16px_16px]" />
-
-          <div className="relative z-10 flex flex-col items-center gap-2">
-            <div className="w-12 h-12 rounded-full bg-[#FA7410] text-[#1C1814] flex items-center justify-center shadow-lg animate-bounce">
-              <Bike className="w-6 h-6" />
-            </div>
-            <span className="text-xs font-bold text-[#1C1814] bg-white/90 backdrop-blur px-3 py-1 rounded-full shadow-sm">
+        {/* Carte Interactive OpenStreetMap / Leaflet */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-[#121115]">
               {order.status === "DELIVERED"
-                ? "Livraison terminée avec succès"
+                ? "Livraison terminée"
                 : order.rider
-                ? `Coursier actif • ~${order.pricing.estimatedMinutes} min estimées`
-                : "Diffusion aux coursiers disponibles à proximité..."}
-            </span>
-            <span className="text-[11px] text-[#5C5343]">
-              Trajet : {order.pickup.commune} ➔ {order.dropoff.commune}
+                ? `Livreur en course • ~${order.pricing.estimatedMinutes} min`
+                : "Diffusion aux livreurs disponibles à Daloa"}
             </span>
             {riderCoords && (
-              <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                GPS Live : {riderCoords.lat.toFixed(4)}, {riderCoords.lng.toFixed(4)}
+              <span className="text-[11px] font-semibold text-emerald-700">
+                GPS actif
               </span>
             )}
           </div>
+          <LiveTrackingMap
+            pickup={pickupMapPoint}
+            dropoff={dropoffMapPoint}
+            rider={riderMapPoint}
+          />
         </div>
 
-        {/* Assigned Rider details */}
+        {/* Livreur assigné */}
         {order.rider && (
-          <div className="mt-6 p-4 rounded-2xl bg-white border border-[#E8DEC9] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8DEC9] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-[#F4ECDB] border border-[#E8DEC9] flex items-center justify-center text-lg font-black text-[#5C5343]">
+              <div className="w-11 h-11 rounded-xl bg-[#E52E2D] text-white flex items-center justify-center text-sm font-black shrink-0">
                 {order.rider.name.slice(0, 2).toUpperCase()}
               </div>
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#7D725E]">
-                  Votre coursier Pro
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A7468]">
+                  Votre livreur
                 </span>
-                <h2 className="font-extrabold text-base text-[#1C1814]">
+                <h2 className="font-extrabold text-sm sm:text-base text-[#121115]">
                   {order.rider.name}
                 </h2>
-                <div className="flex items-center gap-2 text-xs text-[#5C5343]">
+                <div className="flex items-center gap-2 text-xs text-[#4A463D]">
                   <span>⭐ {order.rider.rating}</span>
                   <span>•</span>
                   <span>
@@ -314,7 +337,7 @@ export default function OrderTrackingPage() {
 
             <a
               href={`tel:${order.rider.phone}`}
-              className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-[#2E8B57] text-white font-bold text-xs hover:bg-[#257347] transition-colors shadow-sm"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors"
             >
               <Phone className="w-4 h-4" />
               <span>Appeler le livreur</span>
@@ -322,20 +345,19 @@ export default function OrderTrackingPage() {
           </div>
         )}
 
-        {/* Rating Form when DELIVERED */}
-        {liveOrder &&
-          order.status === "DELIVERED" &&
+        {/* Évaluation après livraison */}
+        {order.status === "DELIVERED" &&
           order.rider &&
           !(order as any).review &&
           !reviewSubmitted && (
             <form
               onSubmit={handleSubmitReview}
-              className="mt-6 p-5 rounded-2xl bg-[#FFF4EA] border border-[#FFA865] space-y-3"
+              className="p-4 sm:p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8DEC9] space-y-3"
             >
-              <h3 className="text-xs font-black uppercase tracking-wider text-[#DE5E06]">
-                Notez la prestation de {order.rider.name}
+              <h3 className="text-xs font-black uppercase tracking-wider text-[#121115]">
+                Notez la course de {order.rider.name}
               </h3>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     type="button"
@@ -346,8 +368,8 @@ export default function OrderTrackingPage() {
                     <Star
                       className={`w-6 h-6 ${
                         star <= rating
-                          ? "fill-[#FA7410] text-[#FA7410]"
-                          : "text-[#D4C7B0]"
+                          ? "fill-[#E52E2D] text-[#E52E2D]"
+                          : "text-[#D3C7AE]"
                       }`}
                     />
                   </button>
@@ -355,46 +377,46 @@ export default function OrderTrackingPage() {
               </div>
               <input
                 type="text"
-                placeholder="Commentaire optionnel (ponctualité, courtoisie...)"
+                placeholder="Commentaire optionnel..."
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 className="w-full h-10 px-3 rounded-xl bg-white border border-[#E8DEC9] text-xs"
               />
               <Button type="submit" size="sm" disabled={submittingReview}>
-                {submittingReview ? "Envoi..." : "Envoyer mon évaluation"}
+                {submittingReview ? "Envoi..." : "Envoyer mon avis"}
               </Button>
             </form>
           )}
 
-        {/* Both Addresses Detailed */}
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-4 border-t border-[#E8DEC9]">
-          <div className="p-4 rounded-2xl bg-[#FBF5E8] border border-[#E8DEC9]">
-            <span className="font-extrabold text-[#DE5E06] block mb-1">
-              📍 Point d&apos;enlèvement (A)
+        {/* Détails A / B */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-[#E8DEC9]">
+          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8DEC9]">
+            <span className="font-extrabold text-[#E52E2D] block mb-1">
+              Point A — Enlèvement
             </span>
-            <p className="font-bold text-[#1C1814]">
+            <p className="font-bold text-[#121115]">
               {order.pickup.commune} — {order.pickup.address}
             </p>
             {order.pickup.landmark && (
-              <p className="text-[#5C5343] mt-0.5">Repère : {order.pickup.landmark}</p>
+              <p className="text-[#4A463D] mt-0.5">Repère : {order.pickup.landmark}</p>
             )}
-            <p className="text-[#7D725E] mt-1">
-              Contact : {order.pickup.contactName} ({order.pickup.contactPhone})
+            <p className="text-[#7A7468] mt-1">
+              {order.pickup.contactName} ({order.pickup.contactPhone})
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#E4F4EA]/50 border border-[#A3D9B5]">
-            <span className="font-extrabold text-[#2E8B57] block mb-1">
-              🎯 Point de livraison (B)
+          <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200">
+            <span className="font-extrabold text-emerald-700 block mb-1">
+              Point B — Livraison
             </span>
-            <p className="font-bold text-[#1C1814]">
+            <p className="font-bold text-[#121115]">
               {order.dropoff.commune} — {order.dropoff.address}
             </p>
             {order.dropoff.landmark && (
-              <p className="text-[#5C5343] mt-0.5">Repère : {order.dropoff.landmark}</p>
+              <p className="text-[#4A463D] mt-0.5">Repère : {order.dropoff.landmark}</p>
             )}
-            <p className="text-[#7D725E] mt-1">
-              Destinataire : {order.dropoff.contactName} ({order.dropoff.contactPhone})
+            <p className="text-[#7A7468] mt-1">
+              {order.dropoff.contactName} ({order.dropoff.contactPhone})
             </p>
           </div>
         </div>

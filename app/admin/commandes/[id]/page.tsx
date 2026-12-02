@@ -6,32 +6,39 @@ import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { Badge } from "../../../../components/ui/badge";
 import { Button } from "../../../../components/ui/button";
-import { ordersApi } from "../../../../lib/api/client";
+import { adminApi, ordersApi } from "../../../../lib/api/client";
 import { formatXOF } from "../../../../lib/utils/format-xof";
 import { Order } from "../../../../types/order";
-import { ArrowLeft, ExternalLink, XCircle } from "lucide-react";
+import { ArrowLeft, ExternalLink, XCircle, Bike } from "lucide-react";
 
 export default function AdminOrderDetailPage() {
   const params = useParams();
   const orderId = params?.id as string;
 
   const [order, setOrder] = React.useState<Order | null>(null);
+  const [riders, setRiders] = React.useState<any[]>([]);
+  const [selectedRiderId, setSelectedRiderId] = React.useState("");
   const [loading, setLoading] = React.useState(true);
+  const [assigning, setAssigning] = React.useState(false);
   const [cancelling, setCancelling] = React.useState(false);
 
   const loadOrder = React.useCallback(async () => {
     if (!orderId) return;
     setLoading(true);
     try {
-      const data = await ordersApi.getById(orderId);
-      setOrder(data);
-    } catch {
-      try {
-        const tracked = await ordersApi.track(orderId);
-        setOrder(tracked);
-      } catch {
-        setOrder(null);
+      const [orderData, ridersList] = await Promise.all([
+        ordersApi.getById(orderId).catch(() => ordersApi.track(orderId)),
+        adminApi.listRiders().catch(() => []),
+      ]);
+      setOrder(orderData);
+      setRiders(ridersList || []);
+      if (orderData?.rider?.id) {
+        setSelectedRiderId(orderData.rider.id);
+      } else if (ridersList?.length > 0) {
+        setSelectedRiderId(ridersList[0].id);
       }
+    } catch {
+      setOrder(null);
     } finally {
       setLoading(false);
     }
@@ -40,6 +47,20 @@ export default function AdminOrderDetailPage() {
   React.useEffect(() => {
     loadOrder();
   }, [loadOrder]);
+
+  const handleAssignRider = async () => {
+    if (!order || !selectedRiderId) return;
+    setAssigning(true);
+    try {
+      await adminApi.assignRider(order.id, selectedRiderId);
+      toast.success("Livreur assigné avec succès !");
+      await loadOrder();
+    } catch (err: any) {
+      toast.error(err?.message || "Impossible d'assigner ce livreur.");
+    } finally {
+      setAssigning(false);
+    }
+  };
 
   const handleCancel = async () => {
     if (!order) return;
@@ -175,16 +196,49 @@ export default function AdminOrderDetailPage() {
           </div>
 
           {order.status !== "DELIVERED" && order.status !== "CANCELLED" && (
-            <div className="pt-2 flex flex-wrap gap-3">
-              <Button
-                size="sm"
-                variant="danger"
-                onClick={handleCancel}
-                disabled={cancelling}
-              >
-                <XCircle className="w-4 h-4" />
-                <span>{cancelling ? "Annulation..." : "Annuler la commande"}</span>
-              </Button>
+            <div className="pt-2 space-y-4">
+              {riders.length > 0 && (
+                <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8DEC9] space-y-2.5">
+                  <label className="text-xs font-extrabold text-[#121115] flex items-center gap-1.5">
+                    <Bike className="w-4 h-4 text-[#E52E2D]" />
+                    <span>Dispatch manuel — Assigner un livreur</span>
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <select
+                      value={selectedRiderId}
+                      onChange={(e) => setSelectedRiderId(e.target.value)}
+                      className="flex-1 h-10 px-3 rounded-xl bg-white border border-[#E8DEC9] text-xs font-bold text-[#121115]"
+                    >
+                      {riders.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.user?.name || "Livreur"} ({r.isOnline ? "En ligne" : "Hors ligne"} •{" "}
+                          {r.vehicleType} {r.plateNumber || ""})
+                        </option>
+                      ))}
+                    </select>
+                    <Button
+                      size="sm"
+                      onClick={handleAssignRider}
+                      disabled={assigning || !selectedRiderId}
+                      className="h-10 px-4 text-xs"
+                    >
+                      {assigning ? "Attribution..." : "Assigner ce livreur"}
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  size="sm"
+                  variant="danger"
+                  onClick={handleCancel}
+                  disabled={cancelling}
+                >
+                  <XCircle className="w-4 h-4" />
+                  <span>{cancelling ? "Annulation..." : "Annuler la commande"}</span>
+                </Button>
+              </div>
             </div>
           )}
         </div>

@@ -19,12 +19,12 @@ export default function AdminStatistiquesPage() {
   const kpis = stats?.kpis;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-6xl mx-auto space-y-5">
       <div>
-        <h1 className="text-2xl font-black text-[#1C1814]">
+        <h1 className="text-xl sm:text-2xl font-black text-[#121115]">
           Statistiques & Performances
         </h1>
-        <p className="text-xs text-[#5C5343] mt-0.5">
+        <p className="text-xs text-[#7A7468] mt-0.5">
           Indicateurs temps réel calculés depuis l&apos;API Sika Livraison.
         </p>
       </div>

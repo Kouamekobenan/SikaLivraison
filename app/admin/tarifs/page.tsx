@@ -62,12 +62,12 @@ export default function AdminTarifsPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-6xl mx-auto space-y-5">
       <div>
-        <h1 className="text-2xl font-black text-[#1C1814]">
+        <h1 className="text-xl sm:text-2xl font-black text-[#121115]">
           Grille Tarifaire — Daloa & Environs
         </h1>
-        <p className="text-xs text-[#5C5343] mt-0.5">
+        <p className="text-xs text-[#7A7468] mt-0.5">
           Suppléments dynamiques et zones tarifaires chargés depuis l&apos;API.
         </p>
       </div>
@@ -75,7 +75,7 @@ export default function AdminTarifsPage() {
       {/* Formulaire de mise à jour des règles */}
       <form
         onSubmit={handleSaveRules}
-        className="bg-white rounded-3xl p-6 border border-[#E8DEC9] shadow-sm space-y-4"
+        className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E8DEC9] space-y-4"
       >
         <h2 className="font-extrabold text-base text-[#1C1814]">
           Paramètres de calcul des courses (FCFA)

@@ -29,7 +29,7 @@ export default function AdminLitigesPage() {
 
   const handleResolve = async (id: string) => {
     const resolution = window.prompt(
-      "Indiquez la décision / résolution apportée au litige :",
+      "Décision / résolution apportée au litige :",
       "Incident vérifié et traité avec le client et le livreur."
     );
     if (!resolution) return;
@@ -43,49 +43,60 @@ export default function AdminLitigesPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <h1 className="text-2xl font-black text-[#1C1814]">
-        Gestion des Litiges & Réclamations
-      </h1>
+    <div className="max-w-6xl mx-auto space-y-5">
+      <div>
+        <h1 className="text-xl sm:text-2xl font-black text-[#121115]">
+          Litiges & Réclamations ({disputes.length})
+        </h1>
+        <p className="text-xs text-[#7A7468] mt-0.5">
+          Traitement des incidents signalés sur les livraisons.
+        </p>
+      </div>
 
       {loading ? (
-        <div className="bg-white rounded-3xl p-8 border border-[#E8DEC9] text-center text-xs text-[#5C5343]">
-          Chargement...
+        <div className="bg-white rounded-2xl p-8 border border-[#E8DEC9] text-center text-xs text-[#7A7468]">
+          Chargement des litiges...
         </div>
       ) : disputes.length === 0 ? (
-        <div className="bg-white rounded-3xl p-8 border border-[#E8DEC9] text-center">
-          <CheckCircle2 className="w-10 h-10 text-[#2E8B57] mx-auto mb-2" />
-          <h2 className="text-base font-bold text-[#1C1814]">Aucun litige actif</h2>
-          <p className="text-xs text-[#5C5343] mt-1">
+        <div className="bg-white rounded-2xl p-8 border border-[#E8DEC9] text-center space-y-2">
+          <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+          <h2 className="text-base font-bold text-[#121115]">Aucun litige actif</h2>
+          <p className="text-xs text-[#7A7468]">
             Toutes les réclamations et incidents ont été traités.
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="bg-white rounded-2xl border border-[#E8DEC9] divide-y divide-[#E8DEC9]/70 overflow-hidden">
           {disputes.map((d) => (
             <div
               key={d.id}
-              className="bg-white rounded-2xl p-5 border border-[#E8DEC9] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="font-black text-xs text-[#DE5E06]">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-black text-xs text-[#E52E2D]">
                     {d.order?.trackingNumber}
                   </span>
                   <Badge variant={d.status === "RESOLVED" ? "success" : "warning"}>
                     {d.status}
                   </Badge>
-                  <span className="text-xs text-[#7D725E]">{d.reason}</span>
+                  <span className="text-xs text-[#7A7468]">{d.reason}</span>
                 </div>
-                <p className="text-xs font-semibold text-[#1C1814]">{d.description}</p>
+                <p className="text-xs sm:text-sm font-semibold text-[#121115]">
+                  {d.description}
+                </p>
                 {d.resolution && (
-                  <p className="text-[11px] text-[#2E8B57] mt-1">
+                  <p className="text-xs text-emerald-700 font-medium">
                     Résolution : {d.resolution}
                   </p>
                 )}
               </div>
               {d.status !== "RESOLVED" && (
-                <Button size="sm" onClick={() => handleResolve(d.id)}>
+                <Button
+                  size="sm"
+                  onClick={() => handleResolve(d.id)}
+                  className="h-9 text-xs shrink-0"
+                >
                   Résoudre
                 </Button>
               )}
