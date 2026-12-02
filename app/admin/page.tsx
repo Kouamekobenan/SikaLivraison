@@ -57,8 +57,8 @@ export default function AdminDashboardPage() {
           <p className="text-xs text-[#4A463D] leading-relaxed">
             Connectez-vous avec votre compte superviseur pour accéder au backoffice Sika Livraison.
           </p>
-          <Link href="/connexion" className="block">
-            <Button fullWidth>Se connecter</Button>
+          <Link href="/connexion?mode=admin" className="block">
+            <Button fullWidth>Se connecter en Administrateur</Button>
           </Link>
         </div>
       </div>

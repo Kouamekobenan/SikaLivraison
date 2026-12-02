@@ -18,3 +18,4 @@ export const siteConfig = {
     whatsapp: "https://wa.me/2250748778281",
   },
 };
+
